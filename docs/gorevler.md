@@ -6,6 +6,19 @@ Herkes kendi kartını okusun. Her kartta hangi dosyayı açacağın, ne yapaca�
 
 ---
 
+## Kim Ne Zaman Başlıyor
+
+| Tarih | Kim | Not |
+|---|---|---|
+| **Bu hafta (30 Kasım – 6 Aralık)** | Ebrar, Burhan, Mirza, Tarık, Samet, Şebnem, Deniz | Hemen başlayın. Mirza, Burhan'ın öncelik kuyruğunu kullanacak; Samet, Tarık'ın oyununu kullanacak. Birbirinizle konuşun. |
+| **Bu hafta, hafif** | Ensar | Sadece ekranın düzenini kur (sekmeler, giriş kutuları, düğmeler). Modüller hazır olmadığı için düğmeleri sonra bağlayacaksın. |
+| **Gelecek hafta (7 – 13 Aralık)** | Mustafa | Mamdani ve centroid hocanın slaytlarında yok; standart yöntemle yapılacak. Hoca derste anlatırsa ona göre güncelle. |
+| **Gelecek hafta (7 – 13 Aralık)** | Ensar, Onur | Ensar düğmeleri modüllere bağlar; Onur modülleri birleştirir ve rastgele senaryoyu yazar. |
+| **14 – 15 Aralık** | Herkes | Sunum ve soru-cevap provası |
+| **16 Aralık** | | **Teslim** |
+
+---
+
 ## Nasıl Çalışılır (herkes için)
 
 **Bir kere yapılır:**
