@@ -1,0 +1,36 @@
+"""Kural tabanlı tıbbi karar destek sisteminin bilgi tabanı.
+
+Sorumlu: Rol 7 (Mantıksal Bilgi Tabanı Mühendisi)
+
+Hocanın Hafta 7 slaytlarına göre bilgi tabanı IF-THEN kurallarından oluşur.
+Her koşul nesne-işlem-değer üçlüsüdür, örneğin:
+    IF  'yaş' > 50  AND  'tansiyon' = 'yüksek'  THEN  kalp krizi riski
+Olgular (facts) bir sözlükte tutulur: {"yas": 55, "tansiyon": "yuksek", "ates": 38.6, ...}.
+Çıkarım motorunun ürettiği yeni olgular da aynı sözlüğe eklenir.
+Raporda ve açıklamalarda olgular yüklem biçiminde gösterilir: tansiyon(hasta, yüksek).
+
+Kullanılacak olgular (ister): yaş, tansiyon, ateş, göğüs ağrısı, tahlil sonuçları.
+"""
+
+from dataclasses import dataclass, field
+
+
+@dataclass(frozen=True)
+class Kural:
+    ad: str
+    kosullar: tuple           # (("yas", ">", 50), ("tansiyon", "=", "yuksek"), ...)
+    sonuc: tuple              # yeni olgu, örneğin ("kalp_krizi_riski", True)
+    oncelik: int = 0          # çakışmada büyük olan önce ateşlenir
+    aciklama: str = ""        # açıklama mekanizmasında kullanılan cümle
+
+
+KURALLAR = [
+    # Rol 7: Kurallar buraya yazılacak. Hocanın Hafta 7 örneği başlangıç olarak alınabilir:
+    #   Kural 1: yaş > 50 ve tansiyon yüksek  ->  kalp krizi riski
+    #   Kural 2: göğüs ağrısı baskı tipinde ve nefes darlığı var  ->  risk artar, acil müdahale
+]
+
+
+def yuklem(nesne, deger):
+    """Olguyu yüklem biçiminde yazar: tansiyon(hasta, yüksek)."""
+    return f"{nesne}(hasta, {deger})"

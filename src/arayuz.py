@@ -1,0 +1,33 @@
+"""Arayüz (GUI).
+
+Sorumlu: Rol 10 (Arayüz (GUI) & Entegrasyon / Test Sorumlusu)
+
+Rubrik: Sistemin gerçek zamanlı çalışması, parametre girişleri ve grafiksel sunum.
+Tkinter (Python standart kütüphanesi) kullanılır; ek kütüphane gerekmez.
+Grafikler (şehir haritası ve rota, üyelik fonksiyonları, oyun ağacı) tkinter.Canvas üzerine çizilir.
+
+Sekmeler (docs/mimari.md):
+  1. Arama   2. Kaynak Oyunu   3. Kural Tabanı   4. Bulanık Triyaj   5. Senaryo
+"""
+
+import tkinter as tk
+from tkinter import ttk
+
+SEKMELER = ("Arama", "Kaynak Oyunu", "Kural Tabanı", "Bulanık Triyaj", "Senaryo")
+
+
+def ana_pencere():
+    pencere = tk.Tk()
+    pencere.title("Akıllı Hastane ve Otonom Acil Müdahale Sistemi")
+    pencere.geometry("1100x720")
+    sekmeler = ttk.Notebook(pencere)
+    for ad in SEKMELER:
+        cerceve = ttk.Frame(sekmeler, padding=12)
+        ttk.Label(cerceve, text=f"{ad} sekmesi (Rol 10 tarafından doldurulacak)").pack(anchor="w")
+        sekmeler.add(cerceve, text=ad)
+    sekmeler.pack(fill="both", expand=True)
+    return pencere
+
+
+if __name__ == "__main__":
+    ana_pencere().mainloop()
