@@ -21,22 +21,24 @@ python -m src.arayuz
 | 5. Bulanık triyaj | `src/bulanik/` | Üçgen üyelik fonksiyonları, Mamdani min-max, centroid |
 | Entegrasyon ve GUI | `src/senaryo.py`, `src/arayuz.py` | Rastgele acil durum senaryosu ve arayüz |
 
+Herkesin ne yapacağı ve nasıl çalışacağı: [`docs/gorevler.md`](docs/gorevler.md)
+
 Mimari ve modüller arası veri akışı: [`docs/mimari.md`](docs/mimari.md)
 
 ## Rol Dağılımı
 
 | No | Rol / Sorumluluk Alanı | Ad Soyad | Öğrenci No | Sorumlu Olduğu Dosyalar |
 |---|---|---|---|---|
-| 1 | Proje Koordinatörü & Sistem Mimarı | | | `src/senaryo.py`, `docs/mimari.md`, GitHub organizasyonu |
-| 2 | Ajan & Durum Uzayı Modelleme Uzmanı | | | `docs/peas.md`, `src/arama/sehir_grafi.py` |
-| 3 | Bilgisiz Arama Algoritmaları Sorumlusu | | | `src/ortak/oncelik_kuyrugu.py`, `src/arama/bilgisiz.py` |
-| 4 | Bilgili Arama Algoritmaları Sorumlusu | | | `src/arama/bilgili.py`, `src/arama/karsilastirma.py` |
-| 5 | Rekabetçi Arama & Minimax Sorumlusu | | | `src/oyun/kaynak_oyunu.py`, `src/oyun/minimax.py` |
-| 6 | α-β Budama & Analiz Sorumlusu | | | `src/oyun/alfabeta.py`, `src/oyun/statik_degerlendirme.py` |
-| 7 | Mantıksal Bilgi Tabanı Mühendisi | | | `src/kural/bilgi_tabani.py` |
-| 8 | Çıkarım Motoru & Açıklama Modülü Sorumlusu | | | `src/kural/cikarim_motoru.py` |
-| 9 | Bulanık Denetim & Matematiksel Modelleme | | | `src/bulanik/uyelik.py`, `src/bulanik/mamdani.py` |
-| 10 | Arayüz (GUI) & Entegrasyon / Test Sorumlusu | | | `src/arayuz.py` |
+| 1 | Proje Koordinatörü & Sistem Mimarı | Onur | | `src/senaryo.py`, `docs/mimari.md`, GitHub organizasyonu |
+| 2 | Ajan & Durum Uzayı Modelleme Uzmanı | Ebrar | | `docs/peas.md`, `src/arama/sehir_grafi.py` |
+| 3 | Bilgisiz Arama Algoritmaları Sorumlusu | Burhan | | `src/ortak/oncelik_kuyrugu.py`, `src/arama/bilgisiz.py` |
+| 4 | Bilgili Arama Algoritmaları Sorumlusu | Mirza | | `src/arama/bilgili.py`, `src/arama/karsilastirma.py` |
+| 5 | Rekabetçi Arama & Minimax Sorumlusu | Tarık | | `src/oyun/kaynak_oyunu.py`, `src/oyun/minimax.py` |
+| 6 | α-β Budama & Analiz Sorumlusu | Samet | | `src/oyun/alfabeta.py`, `src/oyun/statik_degerlendirme.py` |
+| 7 | Mantıksal Bilgi Tabanı Mühendisi | Şebnem | | `src/kural/bilgi_tabani.py` |
+| 8 | Çıkarım Motoru & Açıklama Modülü Sorumlusu | Deniz | | `src/kural/cikarim_motoru.py` |
+| 9 | Bulanık Denetim & Matematiksel Modelleme | Mustafa | | `src/bulanik/uyelik.py`, `src/bulanik/mamdani.py` |
+| 10 | Arayüz (GUI) & Entegrasyon / Test Sorumlusu | Ensar | | `src/arayuz.py` |
 
 ## Çalışma Kuralları
 
