@@ -29,13 +29,13 @@ Mimari ve modüller arası veri akışı: [`docs/mimari.md`](docs/mimari.md)
 
 | No | Rol / Sorumluluk Alanı | Ad Soyad | Öğrenci No | Sorumlu Olduğu Dosyalar |
 |---|---|---|---|---|
-| 1 | Proje Koordinatörü & Sistem Mimarı | Onur | | `src/senaryo.py`, `docs/mimari.md`, GitHub organizasyonu |
+| 1 | Proje Koordinatörü & Sistem Mimarı | Onur Aytekin | B231200013 | `src/senaryo.py`, `docs/mimari.md`, GitHub organizasyonu |
 | 2 | Ajan & Durum Uzayı Modelleme Uzmanı | Hatice Ebrar Ergül | B241200022 | `docs/peas.md`, `src/arama/sehir_grafi.py` |
 | 3 | Bilgisiz Arama Algoritmaları Sorumlusu | Burhan Melih Taşcıoğlu | B241200066 | `src/ortak/oncelik_kuyrugu.py`, `src/arama/bilgisiz.py` |
 | 4 | Bilgili Arama Algoritmaları Sorumlusu | Melik Mirza Çelik | B241200060 | `src/arama/bilgili.py`, `src/arama/karsilastirma.py` |
 | 5 | Rekabetçi Arama & Minimax Sorumlusu | Tarık Emre Keskin | B241200371 | `src/oyun/kaynak_oyunu.py`, `src/oyun/minimax.py` |
 | 6 | α-β Budama & Analiz Sorumlusu | Samet | | `src/oyun/alfabeta.py`, `src/oyun/statik_degerlendirme.py` |
-| 7 | Mantıksal Bilgi Tabanı Mühendisi | Şebnem | | `src/kural/bilgi_tabani.py` |
+| 7 | Mantıksal Bilgi Tabanı Mühendisi | Şebnem Şahin | B241200379 | `src/kural/bilgi_tabani.py` |
 | 8 | Çıkarım Motoru & Açıklama Modülü Sorumlusu | Deniz Özgören | B241200064 | `src/kural/cikarim_motoru.py` |
 | 9 | Bulanık Denetim & Matematiksel Modelleme | Mustafa | | `src/bulanik/uyelik.py`, `src/bulanik/mamdani.py` |
 | 10 | Arayüz (GUI) & Entegrasyon / Test Sorumlusu | Ensar Yılmazer | B241200041 | `src/arayuz.py` |
