@@ -37,7 +37,7 @@ Mimari ve modüller arası veri akışı: [`docs/mimari.md`](docs/mimari.md)
 | 6 | α-β Budama & Analiz Sorumlusu | Samet | | `src/oyun/alfabeta.py`, `src/oyun/statik_degerlendirme.py` |
 | 7 | Mantıksal Bilgi Tabanı Mühendisi | Şebnem Şahin | B241200379 | `src/kural/bilgi_tabani.py` |
 | 8 | Çıkarım Motoru & Açıklama Modülü Sorumlusu | Deniz Özgören | B241200064 | `src/kural/cikarim_motoru.py` |
-| 9 | Bulanık Denetim & Matematiksel Modelleme | Mustafa | | `src/bulanik/uyelik.py`, `src/bulanik/mamdani.py` |
+| 9 | Bulanık Denetim & Matematiksel Modelleme | Mustafa Toprak Karataş | B231200044 | `src/bulanik/uyelik.py`, `src/bulanik/mamdani.py` |
 | 10 | Arayüz (GUI) & Entegrasyon / Test Sorumlusu | Ensar Yılmazer | B241200041 | `src/arayuz.py` |
 
 ## Çalışma Kuralları
