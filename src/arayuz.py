@@ -23,7 +23,7 @@ def ana_pencere():
     sekmeler = ttk.Notebook(pencere)
     for ad in SEKMELER:
         cerceve = ttk.Frame(sekmeler, padding=12)
-        ttk.Label(cerceve, text=f"{ad} sekmesi (Rol 10 tarafından doldurulacak)").pack(anchor="w")
+        ttk.Label(cerceve, text=f"{ad} sekmesi burada Ensar çalışıyor").pack(anchor="w")
         sekmeler.add(cerceve, text=ad)
     sekmeler.pack(fill="both", expand=True)
     return pencere
