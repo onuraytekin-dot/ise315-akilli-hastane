@@ -25,13 +25,16 @@ def bulanik_sekmesi_kur(cerceve):
     agri_kutusu = ttk.Entry(cerceve)
     agri_kutusu.pack()
     def hesapla():
-        sicaklik = float(sicaklik_kutusu.get())
-        print("Sıcaklık:", sicaklik)
-        nabiz = float(nabiz_kutusu.get())
-        print("Nabız:", nabiz)
-        agri = float(agri_kutusu.get())
-        print("Ağrı:", agri)
+        try:
+            sicaklik = float(sicaklik_kutusu.get())
+            nabiz = float(nabiz_kutusu.get())
+            agri = float(agri_kutusu.get())
+            sonuc_yazisi.config(text="Aciliyet: 7.5 (örnek değer)")
+        except ValueError:
+            sonuc_yazisi.config(text="Lütfen üç kutuya da sayı girin")
     ttk.Button(cerceve, text="Hesapla", command=hesapla).pack()
+    sonuc_yazisi = ttk.Label(cerceve, text="Aciliyet: -")
+    sonuc_yazisi.pack()
 
 
 def ana_pencere():
