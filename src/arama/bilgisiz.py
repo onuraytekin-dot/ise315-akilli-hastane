@@ -18,9 +18,68 @@ from .sonuc import AramaSonucu, Adim
 from ..ortak.oncelik_kuyrugu import OncelikKuyrugu
 
 
+def _yolu_olustur(ata, hedef):
+    """Ata sözlüğünden geriye giderek başlangıçtan hedefe yolu oluşturur."""
+    yol = []
+    mevcut = hedef
+    while mevcut is not None:
+        yol.append(mevcut)
+        mevcut = ata[mevcut]
+    yol.reverse()
+    return yol
+
+
 def bfs(graf, baslangic, hedef):
     """Genişlik Öncelikli Arama."""
-    raise NotImplementedError("Rol 3")
+    baslangic_zamani = time.perf_counter()
+
+    open_listesi = [baslangic]
+    closed_listesi = []
+    ata = {baslangic: None}
+    maliyetler = {baslangic: 0.0}
+    adimlar = []
+
+    while open_listesi:
+        dugum = open_listesi.pop(0)
+        closed_listesi.append(dugum)
+
+        if dugum == hedef:
+            adimlar.append(Adim(
+                genisletilen=dugum,
+                open_listesi=list(open_listesi),
+                closed_listesi=list(closed_listesi),
+            ))
+            sure_ms = (time.perf_counter() - baslangic_zamani) * 1000
+            return AramaSonucu(
+                algoritma="BFS",
+                yol=_yolu_olustur(ata, hedef),
+                maliyet=maliyetler[hedef],
+                genisletilen=len(closed_listesi),
+                sure_ms=sure_ms,
+                adimlar=adimlar,
+            )
+
+        for komsu, kenar_maliyeti in graf.komsular(dugum):
+            if komsu not in closed_listesi and komsu not in open_listesi:
+                open_listesi.append(komsu)
+                ata[komsu] = dugum
+                maliyetler[komsu] = maliyetler[dugum] + kenar_maliyeti
+
+        adimlar.append(Adim(
+            genisletilen=dugum,
+            open_listesi=list(open_listesi),
+            closed_listesi=list(closed_listesi),
+        ))
+
+    sure_ms = (time.perf_counter() - baslangic_zamani) * 1000
+    return AramaSonucu(
+        algoritma="BFS",
+        yol=[],
+        maliyet=0.0,
+        genisletilen=len(closed_listesi),
+        sure_ms=sure_ms,
+        adimlar=adimlar,
+    )
 
 
 def dfs(graf, baslangic, hedef):
