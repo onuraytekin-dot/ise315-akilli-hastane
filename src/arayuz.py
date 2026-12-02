@@ -37,6 +37,12 @@ def bulanik_sekmesi_kur(cerceve):
     sonuc_yazisi.pack()
 
 
+def senaryo_sekmesi_kur(cerceve):
+    sonuc_yazisi = ttk.Label(cerceve, text="Henüz senaryo üretilmedi")
+    def senaryo_uret():
+        sonuc_yazisi.config(text="Örnek senaryo: Hasta 45 yaşında, göğüs ağrısı var")
+    ttk.Button(cerceve, text="Rastgele Senaryo", command=senaryo_uret).pack()
+    sonuc_yazisi.pack()
 def ana_pencere():
     pencere = tk.Tk()
     pencere.title("Akıllı Hastane ve Otonom Acil Müdahale Sistemi")
@@ -46,6 +52,8 @@ def ana_pencere():
         cerceve = ttk.Frame(sekmeler, padding=12)
         if ad == "Bulanık Triyaj":
             bulanik_sekmesi_kur(cerceve)
+        elif ad == "Senaryo":
+            senaryo_sekmesi_kur(cerceve)
         ttk.Label(cerceve, text=f"{ad} sekmesi burada Ensar çalışıyor").pack(anchor="w")
         sekmeler.add(cerceve, text=ad)
     sekmeler.pack(fill="both", expand=True)
