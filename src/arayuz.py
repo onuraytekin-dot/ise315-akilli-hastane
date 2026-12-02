@@ -24,6 +24,14 @@ def bulanik_sekmesi_kur(cerceve):
     ttk.Label(cerceve, text="Ağrı:").pack()
     agri_kutusu = ttk.Entry(cerceve)
     agri_kutusu.pack()
+    def hesapla():
+        sicaklik = float(sicaklik_kutusu.get())
+        print("Sıcaklık:", sicaklik)
+        nabiz = float(nabiz_kutusu.get())
+        print("Nabız:", nabiz)
+        agri = float(agri_kutusu.get())
+        print("Ağrı:", agri)
+    ttk.Button(cerceve, text="Hesapla", command=hesapla).pack()
 
 
 def ana_pencere():
