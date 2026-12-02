@@ -14,6 +14,16 @@ import tkinter as tk
 from tkinter import ttk
 
 SEKMELER = ("Arama", "Kaynak Oyunu", "Kural Tabanı", "Bulanık Triyaj", "Senaryo")
+def bulanik_sekmesi_kur(cerceve):
+    ttk.Label(cerceve, text="Sıcaklık:").pack()
+    sicaklik_kutusu = ttk.Entry(cerceve)
+    sicaklik_kutusu.pack()
+    ttk.Label(cerceve, text="Nabız:").pack()
+    nabiz_kutusu = ttk.Entry(cerceve)
+    nabiz_kutusu.pack()
+    ttk.Label(cerceve, text="Ağrı:").pack()
+    agri_kutusu = ttk.Entry(cerceve)
+    agri_kutusu.pack()
 
 
 def ana_pencere():
@@ -23,6 +33,8 @@ def ana_pencere():
     sekmeler = ttk.Notebook(pencere)
     for ad in SEKMELER:
         cerceve = ttk.Frame(sekmeler, padding=12)
+        if ad == "Bulanık Triyaj":
+            bulanik_sekmesi_kur(cerceve)
         ttk.Label(cerceve, text=f"{ad} sekmesi burada Ensar çalışıyor").pack(anchor="w")
         sekmeler.add(cerceve, text=ad)
     sekmeler.pack(fill="both", expand=True)
