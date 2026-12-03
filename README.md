@@ -34,7 +34,7 @@ Mimari ve modüller arası veri akışı: [`docs/mimari.md`](docs/mimari.md)
 | 3 | Bilgisiz Arama Algoritmaları Sorumlusu | Burhan Melih Taşcıoğlu | B241200066 | `src/ortak/oncelik_kuyrugu.py`, `src/arama/bilgisiz.py` |
 | 4 | Bilgili Arama Algoritmaları Sorumlusu | Melik Mirza Çelik | B241200060 | `src/arama/bilgili.py`, `src/arama/karsilastirma.py` |
 | 5 | Rekabetçi Arama & Minimax Sorumlusu | Tarık Emre Keskin | B241200371 | `src/oyun/kaynak_oyunu.py`, `src/oyun/minimax.py` |
-| 6 | α-β Budama & Analiz Sorumlusu | Samet | | `src/oyun/alfabeta.py`, `src/oyun/statik_degerlendirme.py` |
+| 6 | α-β Budama & Analiz Sorumlusu | Abdulsamet Nazlı | Y265052004 | `src/oyun/alfabeta.py`, `src/oyun/statik_degerlendirme.py` |
 | 7 | Mantıksal Bilgi Tabanı Mühendisi | Şebnem Şahin | B241200379 | `src/kural/bilgi_tabani.py` |
 | 8 | Çıkarım Motoru & Açıklama Modülü Sorumlusu | Deniz Özgören | B241200064 | `src/kural/cikarim_motoru.py` |
 | 9 | Bulanık Denetim & Matematiksel Modelleme | Mustafa Toprak Karataş | B231200044 | `src/bulanik/uyelik.py`, `src/bulanik/mamdani.py` |
