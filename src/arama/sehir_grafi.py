@@ -43,10 +43,67 @@ class SehirGrafi:
         return math.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2)
 
 
+# Düğüm türleri: senaryo ve arayüz, rastgele istasyon / hastane seçerken bu listeleri kullanır.
+ISTASYONLAR = ["Istasyon A", "Istasyon B"]
+HASTANELER = ["Devlet Hastanesi", "Egitim Arastirma Hastanesi", "Sehir Hastanesi"]
+KAVSAKLAR = ["Cumhuriyet", "Gol Kiyisi", "Liman", "Merkez", "Sanayi", "Universite", "Yenikent"]
+
+
 def ornek_sehir():
     """Demoda kullanılan sabit şehir haritasını kurar ve döndürür.
 
     Her yolun uzunluğu, iki ucu arasındaki kuş uçuşu mesafeden kısa olmamalıdır;
     aksi halde h_SLD kabul edilebilir olmaz.
+
+    12 düğüm (V): 2 ambulans istasyonu, 7 kavşak, 3 hastane.
+    19 yol (E): yönsüz, maliyetleri km cinsinden.
     """
-    raise NotImplementedError("Rol 2")
+    g = SehirGrafi()
+
+    # --- Düğümler: ad, x (km), y (km) ---
+    # Ambulans istasyonları
+    g.dugum_ekle("Istasyon A", 3, 4)
+    g.dugum_ekle("Istasyon B", 10, 9)
+    # Kavşaklar
+    g.dugum_ekle("Merkez", 5, 5)
+    g.dugum_ekle("Cumhuriyet", 2, 7)
+    g.dugum_ekle("Yenikent", 8, 8)
+    g.dugum_ekle("Sanayi", 9, 3)
+    g.dugum_ekle("Gol Kiyisi", 1, 2)
+    g.dugum_ekle("Universite", 6, 10)
+    g.dugum_ekle("Liman", 12, 6)
+    # Hastaneler
+    g.dugum_ekle("Devlet Hastanesi", 4, 8)
+    g.dugum_ekle("Sehir Hastanesi", 7, 1)
+    g.dugum_ekle("Egitim Arastirma Hastanesi", 11, 1)
+
+    # --- Yollar: a, b, uzunluk (km) ---
+    g.kenar_ekle("Istasyon A", "Merkez", 3)
+    g.kenar_ekle("Istasyon A", "Gol Kiyisi", 4)
+    g.kenar_ekle("Istasyon A", "Cumhuriyet", 4)
+    g.kenar_ekle("Merkez", "Cumhuriyet", 5)
+    g.kenar_ekle("Merkez", "Devlet Hastanesi", 4)
+    g.kenar_ekle("Merkez", "Yenikent", 5)
+    g.kenar_ekle("Merkez", "Sanayi", 6)
+    g.kenar_ekle("Merkez", "Sehir Hastanesi", 6)
+    g.kenar_ekle("Cumhuriyet", "Devlet Hastanesi", 3)
+    g.kenar_ekle("Gol Kiyisi", "Sehir Hastanesi", 8)
+    g.kenar_ekle("Devlet Hastanesi", "Universite", 4)
+    g.kenar_ekle("Universite", "Yenikent", 4)
+    g.kenar_ekle("Yenikent", "Istasyon B", 3)
+    g.kenar_ekle("Istasyon B", "Liman", 4)
+    g.kenar_ekle("Liman", "Sanayi", 5)
+    g.kenar_ekle("Liman", "Egitim Arastirma Hastanesi", 6)
+    g.kenar_ekle("Sanayi", "Sehir Hastanesi", 3)
+    g.kenar_ekle("Sanayi", "Egitim Arastirma Hastanesi", 3)
+    g.kenar_ekle("Sehir Hastanesi", "Egitim Arastirma Hastanesi", 5)
+
+    return g
+
+
+if __name__ == "__main__":
+    # Kısa deneme: python -m src.arama.sehir_grafi
+    sehir = ornek_sehir()
+    print("|V| =", len(sehir.dugumler))
+    print("Merkez komsulari:", sehir.komsular("Merkez"))
+    print("kus_ucusu(Gol Kiyisi, Liman) =", round(sehir.kus_ucusu("Gol Kiyisi", "Liman"), 2), "km")
