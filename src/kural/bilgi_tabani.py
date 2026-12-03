@@ -10,6 +10,14 @@ Olgular (facts) bir sözlükte tutulur: {"yas": 55, "tansiyon": "yuksek", "ates"
 Raporda ve açıklamalarda olgular yüklem biçiminde gösterilir: tansiyon(hasta, yüksek).
 
 Kullanılacak olgular (ister): yaş, tansiyon, ateş, göğüs ağrısı, tahlil sonuçları.
+olgu sözlüğü (senaryo ve arayüz bu isimleri kullanmalı):
+yas : tam sayı 
+tansiyon : "dusuk"/ "normal"/ "yuksek"
+ates : derece cinsinden ondalıklı sayı
+gogus_agrisi : "baski"/"batıcı"/"yok"
+nefes_darligi : "var"/"yok"
+troponin : "pozitif"/"negatif"
+lokosit : bin/µL, sayı
 """
 
 from dataclasses import dataclass, field
