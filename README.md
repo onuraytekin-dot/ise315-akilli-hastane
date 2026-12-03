@@ -1,6 +1,6 @@
 # Akıllı Hastane ve Otonom Acil Müdahale Sistemi
 
-ISE 315 Yapay Zekaya Giriş dönem projesi. Sistem, şehir ölçeğindeki bir ambulans ağında acil vakaya rota bulur, hastayı bulanık mantıkla triyaj eder, kural tabanlı bir motorla ön tanı koyar ve sınırlı hastane kaynaklarını Minimax ile paylaştırır.
+ISE 315 Yapay Zekaya Giriş dönem projesi. Sistem, şehir ölçeğindeki bir ambulans ağında acil vakaya rota bulur, hastayı bulanık mantıkla triyaj eder, kural tabanlı bir motorla ön tanı koyar ve sınırlı hastane kaynaklarını Minimax ile paylaştırır
 
 ## Çalıştırma
 
