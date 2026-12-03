@@ -2,7 +2,7 @@
 
 Sorumlu: Rol 9 (Bulanık Denetim & Matematiksel Modelleme)
 
-Hocanın Hafta 11 blok şeması: Bulanıklaştırma → Bulanık Kural Tabanı ve Çıkarım → Durulaştırma.
+Hafta 11 blok şeması: Bulanıklaştırma → Bulanık Kural Tabanı ve Çıkarım → Durulaştırma.
 Mamdani min-max ve centroid slaytlarda ayrıntılı anlatılmadığı için standart tanımları kullanılır:
 1. Kural gücü: kuralın IF kısmındaki üyelik derecelerinin en küçüğü (VE için min).
 2. Kesme: kuralın çıkış kümesi kural gücü seviyesinde kesilir: min(güç, μ_çıkış(z)).
