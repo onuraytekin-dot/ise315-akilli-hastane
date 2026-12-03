@@ -43,6 +43,32 @@ def senaryo_sekmesi_kur(cerceve):
         sonuc_yazisi.config(text="Örnek senaryo: Hasta 45 yaşında, göğüs ağrısı var")
     ttk.Button(cerceve, text="Rastgele Senaryo", command=senaryo_uret).pack()
     sonuc_yazisi.pack()
+
+def kaynak_sekmesi_kur(cerceve):
+    ttk.Label(cerceve, text="Yoğun bakım yatağı sayısı:").pack()
+    yatak_kutusu = ttk.Entry(cerceve)
+    yatak_kutusu.pack()
+    ttk.Label(cerceve, text="Ameliyathane sayısı:").pack()
+    ameliyathane_kutusu = ttk.Entry(cerceve)
+    ameliyathane_kutusu.pack()
+    ttk.Label(cerceve, text="Arama derinliği:").pack()
+    derinlik_kutusu = ttk.Entry(cerceve)
+    derinlik_kutusu.pack()
+    sonuc_yazisi = ttk.Label(cerceve, text="Sonuç: -")
+
+    def calistir():
+        try:
+            yatak = int(yatak_kutusu.get())
+            ameliyathane = int(ameliyathane_kutusu.get())
+            derinlik = int(derinlik_kutusu.get())
+            sonuc_yazisi.config(text="Sonuç: Minimax ve Alfa-Beta (örnek değer)")
+        except ValueError:
+            sonuc_yazisi.config(text="Lütfen üç kutuya da tam sayı girin")
+
+    ttk.Button(cerceve, text="Çalıştır", command=calistir).pack()
+    sonuc_yazisi.pack()
+
+
 def ana_pencere():
     pencere = tk.Tk()
     pencere.title("Akıllı Hastane ve Otonom Acil Müdahale Sistemi")
@@ -54,6 +80,8 @@ def ana_pencere():
             bulanik_sekmesi_kur(cerceve)
         elif ad == "Senaryo":
             senaryo_sekmesi_kur(cerceve)
+        elif ad == "Kaynak Oyunu":
+            kaynak_sekmesi_kur(cerceve)
         ttk.Label(cerceve, text=f"{ad} sekmesi burada Ensar çalışıyor").pack(anchor="w")
         sekmeler.add(cerceve, text=ad)
     sekmeler.pack(fill="both", expand=True)
