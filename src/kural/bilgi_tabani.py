@@ -14,7 +14,7 @@ olgu sözlüğü (senaryo ve arayüz bu isimleri kullanmalı):
 yas : tam sayı 
 tansiyon : "dusuk"/ "normal"/ "yuksek"
 ates : derece cinsinden ondalıklı sayı
-gogus_agrisi : "baski"/"batıcı"/"yok"
+gogus_agrisi : "baski"/"batici"/"yok"
 nefes_darligi : "var"/"yok"
 troponin : "pozitif"/"negatif"
 lokosit : bin/µL, sayı
@@ -36,6 +36,20 @@ KURALLAR = [
     # Rol 7: Kurallar buraya yazılacak. Hocanın Hafta 7 örneği başlangıç olarak alınabilir:
     #   Kural 1: yaş > 50 ve tansiyon yüksek  ->  kalp krizi riski
     #   Kural 2: göğüs ağrısı baskı tipinde ve nefes darlığı var  ->  risk artar, acil müdahale
+    Kural(
+        ad="K1",
+        kosullar=(("yas", ">", 50), ("tansiyon", "=", "yuksek")),
+        sonuc=("kalp_krizi_riski", "var"),
+        oncelik=4,
+        aciklama="50 yaş üstü ve tansiyonu yüksek hastada kalp krizi riski vardır.",
+    ),
+    Kural(
+        ad="K2",
+        kosullar=(("gogus_agrisi", "=", "baski"), ("nefes_darligi", "=", "var")),
+        sonuc=("kardiyak_belirti", "var"),
+        oncelik=5,
+        aciklama="Göğüs ağrısı baskı tipinde ve nefes darlığı olan hastada kardiyak belirti vardır.",
+    ),
 ]
 
 
