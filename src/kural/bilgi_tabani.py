@@ -57,8 +57,21 @@ KURALLAR = [
         oncelik=5,
         aciklama="Ateşi 38.0 ve üzeri olan ve lokosit 12'den fazla olan hastada enfeksiyon bulgusu vardır.",
     ),
-]
-
+    Kural(
+        ad="K4",
+        kosullar=(("kalp_krizi_riski", "=", "var"),("kardiyak_belirti", "=", "var")),
+        sonuc=("on_tani", "kalp_krizi_suphesi"),
+        oncelik=6,
+        aciklama="Kalp krizi riski olan ve kardiyak belirti olan hastada kalp krizi şüphesi vardır.",
+    ),
+    Kural(
+        ad="K5",   
+        kosullar=(("kardiyak_belirti", "=", "var"),("troponin", "=", "pozitif")),
+        sonuc=("on_tani", "akut_koroner_sendrom_suphesi"),
+        oncelik=8,
+        aciklama="Kardiyak belirti olan ve troponin pozitif olan hastada akut koroner sendrom şüphesi vardır.",
+    ),
+    ]
 
 def yuklem(nesne, deger):
     """Olguyu yüklem biçiminde yazar: tansiyon(hasta, yüksek)."""
