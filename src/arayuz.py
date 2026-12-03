@@ -134,7 +134,6 @@ def ana_pencere():
             kaynak_sekmesi_kur(cerceve)
         elif ad == "Kural Tabanı":
             kural_sekmesi_kur(cerceve)
-        ttk.Label(cerceve, text=f"{ad} sekmesi burada Ensar çalışıyor").pack(anchor="w")
         sekmeler.add(cerceve, text=ad)
     sekmeler.pack(fill="both", expand=True)
     return pencere
