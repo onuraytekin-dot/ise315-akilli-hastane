@@ -34,17 +34,104 @@ class CikarimSonucu:
 
 def kosul_saglaniyor_mu(kosul, olgular):
     """('yas', '>', 50) gibi tek bir koşulu olgulara göre sınar."""
-    raise NotImplementedError("Rol 8")
+    nesne, islem, deger = kosul
+
+    if nesne not in olgular:
+        return False
+
+    mevcut_deger = olgular[nesne]
+
+    if islem == "=":
+        return mevcut_deger == deger
+    elif islem == "!=":
+        return mevcut_deger != deger
+    elif islem == ">":
+        return mevcut_deger > deger
+    elif islem == "<":
+        return mevcut_deger < deger
+    elif islem == ">=":
+        return mevcut_deger >= deger
+    elif islem == "<=":
+        return mevcut_deger <= deger
+
+    return False
 
 
 def cakisma_coz(tetiklenen_kurallar):
     """Tetiklenen kurallar arasından ateşlenecek olanı seçer."""
-    raise NotImplementedError("Rol 8")
+    if not tetiklenen_kurallar:
+        return None
+
+    secilen = tetiklenen_kurallar[0]
+
+    for kural in tetiklenen_kurallar:
+        if kural.oncelik > secilen.oncelik:
+            secilen = kural
+        elif kural.oncelik == secilen.oncelik:
+            if len(kural.kosullar) > len(secilen.kosullar):
+                secilen = kural
+
+    return secilen
 
 
 def ileri_zincirleme(olgular, kurallar):
     """CikarimSonucu döndürür. Başlangıç olguları değiştirilmez; kopyası üzerinde çalışılır."""
-    raise NotImplementedError("Rol 8")
+    calisma_olgulari = olgular.copy()
+    ateslenen_kurallar = []
+    adimlar = []
+
+    while True:
+        tetiklenen_kurallar = []
+
+        for kural in kurallar:
+            if kural in ateslenen_kurallar:
+                continue
+
+            nesne, deger = kural.sonuc
+
+            if nesne in calisma_olgulari:
+                continue
+
+            uygun = True
+
+            for kosul in kural.kosullar:
+                if not kosul_saglaniyor_mu(kosul, calisma_olgulari):
+                    uygun = False
+                    break
+
+            if uygun:
+                tetiklenen_kurallar.append(kural)
+
+        if not tetiklenen_kurallar:
+            break
+
+        secilen = cakisma_coz(tetiklenen_kurallar)
+
+        kullanilan_olgular = {}
+
+        for kosul in secilen.kosullar:
+            nesne = kosul[0]
+            kullanilan_olgular[nesne] = calisma_olgulari[nesne]
+
+        cakisan_kurallar = []
+
+        for kural in tetiklenen_kurallar:
+            if kural != secilen:
+                cakisan_kurallar.append(kural)
+
+        nesne, deger = secilen.sonuc
+        calisma_olgulari[nesne] = deger
+
+        ateslenen_kurallar.append(secilen)
+
+        adimlar.append(AtesAdimi(
+            kural=secilen,
+            kullanilan_olgular=kullanilan_olgular,
+            yeni_olgu=secilen.sonuc,
+            cakisan_kurallar=cakisan_kurallar
+        ))
+
+    return CikarimSonucu(calisma_olgulari, adimlar)
 
 
 def acikla(sonuc):
