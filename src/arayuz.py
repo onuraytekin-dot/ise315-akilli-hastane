@@ -68,6 +68,37 @@ def kaynak_sekmesi_kur(cerceve):
     ttk.Button(cerceve, text="Çalıştır", command=calistir).pack()
     sonuc_yazisi.pack()
 
+def kural_sekmesi_kur(cerceve):
+    ttk.Label(cerceve, text="Yaş:").pack()
+    yas_kutusu = ttk.Entry(cerceve)
+    yas_kutusu.pack()
+    ttk.Label(cerceve, text="Ateş (°C):").pack()
+    ates_kutusu = ttk.Entry(cerceve)
+    ates_kutusu.pack()
+    ttk.Label(cerceve, text="Sistolik tansiyon:").pack()
+    tansiyon_kutusu = ttk.Entry(cerceve)
+    tansiyon_kutusu.pack()
+    ttk.Label(cerceve, text="Göğüs ağrısı:").pack()
+    gogus_listesi = ttk.Combobox(cerceve, values=["Yok", "Var"], state="readonly")
+    gogus_listesi.current(0)
+    gogus_listesi.pack()
+    aciklama_alani = tk.Text(cerceve, height=12, width=80)
+
+    def teshis_et():
+        aciklama_alani.delete("1.0", "end")
+        try:
+            yas = int(yas_kutusu.get())
+            ates = float(ates_kutusu.get())
+            tansiyon = int(tansiyon_kutusu.get())
+            gogus = gogus_listesi.get()
+            aciklama_alani.insert("end", "Ön tanı: (örnek değer)\n")
+            aciklama_alani.insert("end", "Neden: kurallar bağlanınca adım adım açıklama burada görünecek")
+        except ValueError:
+            aciklama_alani.insert("end", "Lütfen yaş, ateş ve tansiyon için sayı girin")
+
+    ttk.Button(cerceve, text="Teşhis Et", command=teshis_et).pack()
+    aciklama_alani.pack()
+
 
 def ana_pencere():
     pencere = tk.Tk()
@@ -82,6 +113,8 @@ def ana_pencere():
             senaryo_sekmesi_kur(cerceve)
         elif ad == "Kaynak Oyunu":
             kaynak_sekmesi_kur(cerceve)
+        elif ad == "Kural Tabanı":
+            kural_sekmesi_kur(cerceve)
         ttk.Label(cerceve, text=f"{ad} sekmesi burada Ensar çalışıyor").pack(anchor="w")
         sekmeler.add(cerceve, text=ad)
     sekmeler.pack(fill="both", expand=True)
