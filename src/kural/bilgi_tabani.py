@@ -50,6 +50,13 @@ KURALLAR = [
         oncelik=5,
         aciklama="Göğüs ağrısı baskı tipinde ve nefes darlığı olan hastada kardiyak belirti vardır.",
     ),
+    Kural(
+        ad="K3",
+        kosullar=(("ates", ">=", 38.0), ("lokosit", ">", 12)),
+        sonuc=("enfeksiyon_bulgusu", "var"),
+        oncelik=5,
+        aciklama="Ateşi 38.0 ve üzeri olan ve lokosit 12'den fazla olan hastada enfeksiyon bulgusu vardır.",
+    ),
 ]
 
 
