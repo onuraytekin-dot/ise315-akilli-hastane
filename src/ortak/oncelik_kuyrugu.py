@@ -3,8 +3,7 @@
 Sorumlu: Rol 3 (Bilgisiz Arama Algoritmaları Sorumlusu)
 
 UCS, Greedy ve A* aramalarında OPEN listesi bu sınıfla tutulur.
-İster "veri yapıları sıfırdan" dediği için Python'un heapq modülü kullanılmaz;
-ikili yığın (binary heap) burada elle yazılır.
+ikili yığın burada elle yazılır.
 """
 
 
@@ -12,7 +11,7 @@ class OncelikKuyrugu:
     """En küçük öncelikli öğeyi önce veren kuyruk."""
 
     def __init__(self):
-        self._dizi = []  # (oncelik, sira_no, oge) üçlüleri; sira_no eşit önceliklerde ekleme sırasını korur
+        self._dizi = []  # (oncelik, sira_no, oge) 
         self._sayac = 0
 
     def ekle(self, oncelik, oge):
@@ -36,7 +35,7 @@ class OncelikKuyrugu:
         return (oncelik, oge)
 
     def _yukari_tasi(self, indeks):
-        """Eklenen öğeyi atasından küçük olduğu sürece yukarı taşır (sift-up)."""
+        """Eklenen öğeyi atasından küçük olduğu sürece yukarı taşır (sift-up)"""
         while indeks > 0:
             ata = (indeks - 1) // 2
             if self._dizi[indeks] < self._dizi[ata]:
@@ -46,7 +45,7 @@ class OncelikKuyrugu:
                 break
 
     def _asagi_tasi(self, indeks):
-        """Köke alınan öğeyi küçük çocuğundan büyük olduğu sürece aşağı taşır (sift-down)."""
+        """Köke alınan öğeyi küçük çocuğundan büyük olduğu sürece aşağı taşır (sift-down)"""
         uzunluk = len(self._dizi)
         while True:
             sol = 2 * indeks + 1

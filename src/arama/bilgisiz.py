@@ -2,7 +2,7 @@
 
 Sorumlu: Rol 3 (Bilgisiz Arama Algoritmaları Sorumlusu)
 
-Hocanın Hafta 4 slaytlarına göre:
+Hafta 4 göre:
 - BFS: OPEN listesi kuyruk (FIFO); en sığ düğüm önce genişletilir.
 - DFS: OPEN listesi yığın (LIFO); çocuklar listenin başına eklenir.
 - UCS: OPEN listesi öncelik kuyruğu; kökten toplam maliyeti en az olan düğüm genişletilir.
@@ -55,7 +55,7 @@ def bfs(graf, baslangic, hedef):
                 yol=_yolu_olustur(ata, hedef),
                 maliyet=maliyetler[hedef],
                 genisletilen=len(closed_listesi),
-                sure_ms=sure_ms, # milisaniye
+                sure_ms=sure_ms, 
                 adimlar=adimlar,
             )
 
@@ -93,7 +93,7 @@ def dfs(graf, baslangic, hedef):
     adimlar = []
 
     while open_listesi:
-        dugum = open_listesi.pop(0)  # yığının başındakini al
+        dugum = open_listesi.pop(0)  
         closed_listesi.append(dugum)
 
         if dugum == hedef:
