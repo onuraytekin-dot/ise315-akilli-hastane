@@ -2,13 +2,13 @@
 
 Sorumlu: Rol 9 (Bulanık Denetim & Matematiksel Modelleme)
 
-Hocanın Hafta 11 slaytındaki üçgen üyelik fonksiyonu:
+Hafta 11 slaytı üçgen üyelik fonksiyonu:
     μ(x) = max{ min[ (x − x1) / (xt − x1), (x2 − x) / (x2 − xt) ], 0 }
 x1: sol uç, xt: tepe noktası, x2: sağ uç.
 Tanım aralığının ucundaki kümelerde tepe noktası uçla çakışır (x1 = xt veya xt = x2);
 bu durumda ilgili kenarda üyelik 1 kabul edilir, sıfıra bölme yapılmaz.
 
-Giriş değişkenleri (ister): vücut sıcaklığı, nabız, ağrı seviyesi.
+Giriş değişkenleri: vücut sıcaklığı, nabız, ağrı seviyesi.
 Çıkış değişkeni: aciliyet katsayısı (0–100).
 """
 
@@ -31,7 +31,7 @@ def ucgen(x, x1, xt, x2):
     return max(min(sol, sag), 0.0)
 
 
-# Rol 9: Küme parametreleri (x1, xt, x2).
+# Küme parametreleri (x1, xt, x2).
 # Uçtaki kümelerde tepe noktası aralığın ucunda (ör. normal: x1 = xt = 35).
 # Komşu kümeler üst üste biniyor, böylece aralıkta üyeliği 0 olan boşluk kalmıyor.
 DEGISKENLER = {
