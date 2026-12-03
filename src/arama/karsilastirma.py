@@ -14,9 +14,21 @@ ALGORITMALAR = [("BFS", bfs), ("DFS", dfs), ("UCS", ucs), ("Greedy", greedy), ("
 
 def hepsini_calistir(graf, baslangic, hedef):
     """Beş algoritmayı aynı başlangıç ve hedefle çalıştırır; AramaSonucu listesi döndürür."""
-    raise NotImplementedError("Rol 4")
+    sonuclar = []
+    for _, algoritma in ALGORITMALAR:
+        sonuclar.append(algoritma(graf, baslangic, hedef))
+    return sonuclar
 
 
 def tablo_satirlari(sonuclar):
     """Rapor ve arayüz için [(algoritma, yol, maliyet, genişletilen, süre_ms), ...] satırları."""
-    raise NotImplementedError("Rol 4")
+    satirlar = []
+    for sonuc in sonuclar:
+        satirlar.append((
+            sonuc.algoritma,
+            sonuc.yol,
+            sonuc.maliyet,
+            sonuc.genisletilen,
+            sonuc.sure_ms,
+        ))
+    return satirlar
