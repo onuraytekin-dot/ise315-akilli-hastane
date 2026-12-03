@@ -11,6 +11,11 @@ Sekmeler (docs/mimari.md):
 """
 
 import tkinter as tk
+try:
+    from .arama.sehir_grafi import ornek_sehir
+    from .arama.karsilastirma import hepsini_calistir, tablo_satirlari
+except ImportError:
+    ornek_sehir = None
 from tkinter import ttk
 
 SEKMELER = ("Arama", "Kaynak Oyunu", "Kural Tabanı", "Bulanık Triyaj", "Senaryo")
@@ -44,6 +49,7 @@ def senaryo_sekmesi_kur(cerceve):
     ttk.Button(cerceve, text="Rastgele Senaryo", command=senaryo_uret).pack()
     sonuc_yazisi.pack()
 
+
 def kaynak_sekmesi_kur(cerceve):
     ttk.Label(cerceve, text="Yoğun bakım yatağı sayısı:").pack()
     yatak_kutusu = ttk.Entry(cerceve)
@@ -67,6 +73,8 @@ def kaynak_sekmesi_kur(cerceve):
 
     ttk.Button(cerceve, text="Çalıştır", command=calistir).pack()
     sonuc_yazisi.pack()
+
+
 def kural_sekmesi_kur(cerceve):
     ttk.Label(cerceve, text="Yaş:").pack()
     yas_kutusu = ttk.Entry(cerceve)
@@ -119,6 +127,48 @@ def kural_sekmesi_kur(cerceve):
     aciklama_alani.pack()
 
 
+def arama_sekmesi_kur(cerceve):
+    ttk.Label(cerceve, text="Başlangıç düğümü:").pack()
+    baslangic_kutusu = ttk.Entry(cerceve)
+    baslangic_kutusu.pack()
+    ttk.Label(cerceve, text="Hedef düğüm:").pack()
+    hedef_kutusu = ttk.Entry(cerceve)
+    hedef_kutusu.pack()
+
+    kolonlar = ("algoritma", "yol", "maliyet", "genisletilen", "sure")
+    tablo = ttk.Treeview(cerceve, columns=kolonlar, show="headings", height=6)
+    basliklar = ("Algoritma", "Yol", "Maliyet (km)", "Genişletilen", "Süre (ms)")
+    for kolon, baslik in zip(kolonlar, basliklar):
+        tablo.heading(kolon, text=baslik)
+
+    durum_yazisi = ttk.Label(cerceve, text="")
+
+    def karsilastir():
+        for satir in tablo.get_children():
+            tablo.delete(satir)
+        if ornek_sehir is None:
+            durum_yazisi.config(text="Arama modülü bulunamadı")
+            return
+        try:
+            graf = ornek_sehir()
+        except NotImplementedError:
+            durum_yazisi.config(text="Harita henüz hazır değil")
+            return
+        try:
+            sonuclar = hepsini_calistir(graf, baslangic_kutusu.get(), hedef_kutusu.get())
+        except KeyError:
+            durum_yazisi.config(text="Bu isimde bir düğüm yok")
+            return
+        durum_yazisi.config(text="")
+        for algoritma, yol, maliyet, genisletilen, sure in tablo_satirlari(sonuclar):
+            yol_yazisi = " > ".join(yol) if yol else "yol yok"
+            tablo.insert("", "end", values=(algoritma, yol_yazisi, f"{maliyet:.2f}", genisletilen, f"{sure:.3f}"))
+
+    ttk.Button(cerceve, text="Karşılaştır", command=karsilastir).pack()
+    durum_yazisi.pack()
+    tablo.pack(fill="x")
+
+
 def ana_pencere():
     pencere = tk.Tk()
     pencere.title("Akıllı Hastane ve Otonom Acil Müdahale Sistemi")
@@ -134,6 +184,8 @@ def ana_pencere():
             kaynak_sekmesi_kur(cerceve)
         elif ad == "Kural Tabanı":
             kural_sekmesi_kur(cerceve)
+        elif ad == "Arama":
+            arama_sekmesi_kur(cerceve)
         sekmeler.add(cerceve, text=ad)
     sekmeler.pack(fill="both", expand=True)
     return pencere
