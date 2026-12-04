@@ -69,5 +69,35 @@ def alfa_beta(durum, derinlik):
 
 
 def tasarruf(minimax_istatistik, alfabeta_istatistik):
-    """Alfa-Beta'nın Minimax'a göre kaç değerlendirmede tasarruf sağladığı ve yüzdesi."""
-    raise NotImplementedError("Rol 6")
+    """Alfa-Beta'nın Minimax'a göre kaç değerlendirmede tasarruf sağladığı ve yüzdesi.
+
+    İki istatistik aynı durum ve aynı derinlikle çalıştırılmış olmalıdır.
+    Yaprak tasarrufu: kaç statik değerlendirme / fayda hesabından kurtulduk (görev kartındaki ölçüt).
+    Düğüm tasarrufu: ağaçta kaç düğümü hiç ziyaret etmedik (isterlerdeki "kaç düğüm budandı").
+    """
+    # 1) İki algoritmanın sayaçlarını al
+    mm_yaprak = minimax_istatistik["degerlendirilen_yaprak"]
+    ab_yaprak = alfabeta_istatistik["degerlendirilen_yaprak"]
+    mm_dugum = minimax_istatistik["ziyaret_edilen"]
+    ab_dugum = alfabeta_istatistik["ziyaret_edilen"]
+
+    # 2) Fark = Minimax'ın baktığı - Alfa-Beta'nın baktığı
+    yaprak_farki = mm_yaprak - ab_yaprak
+    dugum_farki = mm_dugum - ab_dugum
+
+    # 3) Yüzde = fark / Minimax'ın baktığı x 100 (Minimax 0 ise sıfıra bölmeyi önle)
+    yaprak_yuzde = 100 * yaprak_farki / mm_yaprak if mm_yaprak > 0 else 0.0
+    dugum_yuzde = 100 * dugum_farki / mm_dugum if mm_dugum > 0 else 0.0
+
+    # 4) Arayüzde ve raporda gösterilecek sonuçlar
+    return {
+        "minimax_yaprak": mm_yaprak,
+        "alfabeta_yaprak": ab_yaprak,
+        "tasarruf_yaprak": yaprak_farki,
+        "tasarruf_yaprak_yuzde": round(yaprak_yuzde, 1),
+        "minimax_dugum": mm_dugum,
+        "alfabeta_dugum": ab_dugum,
+        "tasarruf_dugum": dugum_farki,
+        "tasarruf_dugum_yuzde": round(dugum_yuzde, 1),
+        "budanan_dal": alfabeta_istatistik["budanan_dal"],
+    }
