@@ -71,7 +71,21 @@ KURALLAR = [
         oncelik=8,
         aciklama="Kardiyak belirti olan ve troponin pozitif olan hastada akut koroner sendrom şüphesi vardır.",
     ),
-    ]
+    Kural(
+        ad="K6",    
+        kosullar=(("enfeksiyon_bulgusu", "=", "var"),),
+        sonuc=("on_tani", "enfeksiyon"),
+        oncelik=6,
+        aciklama="Enfeksiyon bulgusu olan hastada ön tanı enfeksiyondur.",
+    ), 
+    Kural(
+        ad="K7",
+        kosullar=(("kardiyak_belirti", "=", "var"),),
+        sonuc=("sevk", "acil_kardiyoloji"),
+        oncelik=3,
+        aciklama="Kardiyak belirti olan hasta acil kardiyolojiye sevk edilmelidir.",
+    ),
+]
 
 def yuklem(nesne, deger):
     """Olguyu yüklem biçiminde yazar: tansiyon(hasta, yüksek)."""
