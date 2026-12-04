@@ -12,7 +12,7 @@ Sekmeler (docs/mimari.md):
 
 import tkinter as tk
 try:
-    from .arama.sehir_grafi import ornek_sehir
+    from .arama.sehir_grafi import ornek_sehir, ISTASYONLAR, HASTANELER
     from .arama.karsilastirma import hepsini_calistir, tablo_satirlari
 except ImportError:
     ornek_sehir = None
@@ -126,48 +126,114 @@ def kural_sekmesi_kur(cerceve):
     ttk.Button(cerceve, text="Teşhis Et", command=teshis_et).pack()
     aciklama_alani.pack()
 
-
 def arama_sekmesi_kur(cerceve):
-    ttk.Label(cerceve, text="Başlangıç düğümü:").pack()
-    baslangic_kutusu = ttk.Entry(cerceve)
-    baslangic_kutusu.pack()
-    ttk.Label(cerceve, text="Hedef düğüm:").pack()
-    hedef_kutusu = ttk.Entry(cerceve)
-    hedef_kutusu.pack()
+    graf = None
+    if ornek_sehir is not None:
+        try:
+            graf = ornek_sehir()
+        except NotImplementedError:
+            graf = None
+    dugum_adlari = sorted(graf.dugumler) if graf else []
+    algoritma_adlari = ["BFS", "DFS", "UCS", "Greedy", "A*"]
+    sonuclar = []
 
+    sol = ttk.Frame(cerceve)
+    sol.pack(side="left", fill="both", expand=True)
+    sag = ttk.Frame(cerceve)
+    sag.pack(side="right", anchor="n")
+
+    ttk.Label(sol, text="Başlangıç düğümü:").pack(anchor="w")
+    baslangic_listesi = ttk.Combobox(sol, values=dugum_adlari, state="readonly", width=30)
+    baslangic_listesi.pack(anchor="w")
+    ttk.Label(sol, text="Hedef düğüm:").pack(anchor="w")
+    hedef_listesi = ttk.Combobox(sol, values=dugum_adlari, state="readonly", width=30)
+    hedef_listesi.pack(anchor="w")
+
+    durum_yazisi = ttk.Label(sol, text="")
     kolonlar = ("algoritma", "yol", "maliyet", "genisletilen", "sure")
-    tablo = ttk.Treeview(cerceve, columns=kolonlar, show="headings", height=6)
     basliklar = ("Algoritma", "Yol", "Maliyet (km)", "Genişletilen", "Süre (ms)")
+    tablo = ttk.Treeview(sol, columns=kolonlar, show="headings", height=5)
     for kolon, baslik in zip(kolonlar, basliklar):
         tablo.heading(kolon, text=baslik)
+        tablo.column(kolon, width=70)
+    tablo.column("yol", width=180)
+    algoritma_listesi = ttk.Combobox(sol, values=algoritma_adlari, state="readonly", width=12)
+    algoritma_listesi.current(4)
+    adim_alani = tk.Text(sol, height=12, width=60)
+    harita = tk.Canvas(sag, width=560, height=420, bg="white")
 
-    durum_yazisi = ttk.Label(cerceve, text="")
+    def konum(ad):
+        x, y = graf.dugumler[ad]
+        return 40 + 40 * x, 400 - 37 * y
+
+    def haritayi_ciz(yol=None):
+        harita.delete("all")
+        if graf is None:
+            harita.create_text(280, 210, text="Harita yüklenemedi")
+            return
+        for a in graf.kenarlar:
+            for b, maliyet in graf.kenarlar[a].items():
+                if a < b:
+                    x1, y1 = konum(a)
+                    x2, y2 = konum(b)
+                    harita.create_line(x1, y1, x2, y2, fill="gray")
+                    harita.create_text((x1 + x2) / 2, (y1 + y2) / 2, text=str(maliyet), fill="#555555")
+        if yol:
+            for a, b in zip(yol, yol[1:]):
+                x1, y1 = konum(a)
+                x2, y2 = konum(b)
+                harita.create_line(x1, y1, x2, y2, fill="orange", width=4)
+        for ad in graf.dugumler:
+            x, y = konum(ad)
+            if ad in ISTASYONLAR:
+                renk = "royalblue"
+            elif ad in HASTANELER:
+                renk = "crimson"
+            else:
+                renk = "gray"
+            harita.create_oval(x - 7, y - 7, x + 7, y + 7, fill=renk)
+            harita.create_text(x, y - 16, text=ad, font=("Arial", 8))
+
+    def adimlari_goster(olay=None):
+        adim_alani.delete("1.0", "end")
+        secim = algoritma_listesi.current()
+        if not sonuclar or secim < 0:
+            return
+        haritayi_ciz(sonuclar[secim].yol)
+        for sira, adim in enumerate(sonuclar[secim].adimlar, start=1):
+            adim_alani.insert("end", f"{sira}. genişletilen: {adim.genisletilen}\n")
+            adim_alani.insert("end", f"   OPEN: {adim.open_listesi}\n")
+            adim_alani.insert("end", f"   CLOSED: {adim.closed_listesi}\n")
 
     def karsilastir():
         for satir in tablo.get_children():
             tablo.delete(satir)
-        if ornek_sehir is None:
-            durum_yazisi.config(text="Arama modülü bulunamadı")
+        if graf is None:
+            durum_yazisi.config(text="Harita ya da arama modülü yüklenemedi")
             return
-        try:
-            graf = ornek_sehir()
-        except NotImplementedError:
-            durum_yazisi.config(text="Harita henüz hazır değil")
-            return
-        try:
-            sonuclar = hepsini_calistir(graf, baslangic_kutusu.get(), hedef_kutusu.get())
-        except KeyError:
-            durum_yazisi.config(text="Bu isimde bir düğüm yok")
+        baslangic = baslangic_listesi.get()
+        hedef = hedef_listesi.get()
+        if baslangic == "" or hedef == "":
+            durum_yazisi.config(text="Önce başlangıç ve hedef düğümü seçin")
             return
         durum_yazisi.config(text="")
+        sonuclar.clear()
+        sonuclar.extend(hepsini_calistir(graf, baslangic, hedef))
         for algoritma, yol, maliyet, genisletilen, sure in tablo_satirlari(sonuclar):
             yol_yazisi = " > ".join(yol) if yol else "yol yok"
             tablo.insert("", "end", values=(algoritma, yol_yazisi, f"{maliyet:.2f}", genisletilen, f"{sure:.3f}"))
+        adimlari_goster()
 
-    ttk.Button(cerceve, text="Karşılaştır", command=karsilastir).pack()
-    durum_yazisi.pack()
+    ttk.Button(sol, text="Karşılaştır", command=karsilastir).pack(anchor="w")
+    durum_yazisi.pack(anchor="w")
     tablo.pack(fill="x")
-
+    ttk.Label(sol, text="OPEN/CLOSED adımları ve rota için algoritma:").pack(anchor="w")
+    algoritma_listesi.pack(anchor="w")
+    adim_alani.pack(fill="both", expand=True)
+    ttk.Label(sag, text="Mavi: istasyon   Kırmızı: hastane   Gri: kavşak").pack()
+    harita.pack()
+    algoritma_listesi.bind("<<ComboboxSelected>>", adimlari_goster)
+    haritayi_ciz()
 
 def ana_pencere():
     pencere = tk.Tk()
