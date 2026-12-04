@@ -18,6 +18,12 @@ gogus_agrisi : "baski"/"batici"/"yok"
 nefes_darligi : "var"/"yok"
 troponin : "pozitif"/"negatif"
 lokosit : bin/µL, sayı
+Kuralların çıkardığı olgular:
+kalp_krizi_riski : "var"  (K1)
+kardiyak_belirti : "var"  (K2)
+enfeksiyon_bulgusu : "var"  (K3)
+on_tani : "kalp_krizi_suphesi" / "akut_koroner_sendrom_suphesi" / "enfeksiyon"  (K4, K5, K6)
+sevk : "acil_kardiyoloji" / "dahiliye"  (K7, K8)
 """
 
 from dataclasses import dataclass, field
@@ -84,6 +90,13 @@ KURALLAR = [
         sonuc=("sevk", "acil_kardiyoloji"),
         oncelik=3,
         aciklama="Kardiyak belirti olan hasta acil kardiyolojiye sevk edilmelidir.",
+    ),
+    Kural(
+        ad="K8",    
+        kosullar=(("enfeksiyon_bulgusu", "=", "var"),),
+        sonuc=("sevk", "dahiliye"),
+        oncelik=3,
+        aciklama="Enfeksiyon bulgusu olan hasta dahiliyeye sevk edilmelidir.",
     ),
 ]
 
