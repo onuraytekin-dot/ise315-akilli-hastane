@@ -16,6 +16,11 @@ try:
     from .arama.karsilastirma import hepsini_calistir, tablo_satirlari
 except ImportError:
     ornek_sehir = None
+try:
+    from .kural.bilgi_tabani import KURALLAR, yuklem
+    from .kural.cikarim_motoru import ileri_zincirleme, acikla
+except ImportError:
+    ileri_zincirleme = None
 from tkinter import ttk
 
 SEKMELER = ("Arama", "Kaynak Oyunu", "Kural Tabanı", "Bulanık Triyaj", "Senaryo")
@@ -74,37 +79,44 @@ def kaynak_sekmesi_kur(cerceve):
     ttk.Button(cerceve, text="Çalıştır", command=calistir).pack()
     sonuc_yazisi.pack()
 
-
 def kural_sekmesi_kur(cerceve):
-    ttk.Label(cerceve, text="Yaş:").pack()
-    yas_kutusu = ttk.Entry(cerceve)
-    yas_kutusu.pack()
-    ttk.Label(cerceve, text="Ateş (°C):").pack()
-    ates_kutusu = ttk.Entry(cerceve)
-    ates_kutusu.pack()
-    ttk.Label(cerceve, text="Lökosit (bin/µL):").pack()
-    lokosit_kutusu = ttk.Entry(cerceve)
-    lokosit_kutusu.pack()
-    ttk.Label(cerceve, text="Tansiyon:").pack()
-    tansiyon_listesi = ttk.Combobox(cerceve, values=["dusuk", "normal", "yuksek"], state="readonly")
+    sol = ttk.Frame(cerceve)
+    sol.pack(side="left", anchor="n")
+    sag = ttk.Frame(cerceve)
+    sag.pack(side="right", fill="both", expand=True)
+
+    ttk.Label(sol, text="Yaş:").pack(anchor="w")
+    yas_kutusu = ttk.Entry(sol)
+    yas_kutusu.pack(anchor="w")
+    ttk.Label(sol, text="Ateş (°C):").pack(anchor="w")
+    ates_kutusu = ttk.Entry(sol)
+    ates_kutusu.pack(anchor="w")
+    ttk.Label(sol, text="Lökosit (bin/µL):").pack(anchor="w")
+    lokosit_kutusu = ttk.Entry(sol)
+    lokosit_kutusu.pack(anchor="w")
+    ttk.Label(sol, text="Tansiyon:").pack(anchor="w")
+    tansiyon_listesi = ttk.Combobox(sol, values=["dusuk", "normal", "yuksek"], state="readonly")
     tansiyon_listesi.current(1)
-    tansiyon_listesi.pack()
-    ttk.Label(cerceve, text="Göğüs ağrısı:").pack()
-    gogus_listesi = ttk.Combobox(cerceve, values=["yok", "baski", "batici"], state="readonly")
+    tansiyon_listesi.pack(anchor="w")
+    ttk.Label(sol, text="Göğüs ağrısı:").pack(anchor="w")
+    gogus_listesi = ttk.Combobox(sol, values=["yok", "baski", "batici"], state="readonly")
     gogus_listesi.current(0)
-    gogus_listesi.pack()
-    ttk.Label(cerceve, text="Nefes darlığı:").pack()
-    nefes_listesi = ttk.Combobox(cerceve, values=["yok", "var"], state="readonly")
+    gogus_listesi.pack(anchor="w")
+    ttk.Label(sol, text="Nefes darlığı:").pack(anchor="w")
+    nefes_listesi = ttk.Combobox(sol, values=["yok", "var"], state="readonly")
     nefes_listesi.current(0)
-    nefes_listesi.pack()
-    ttk.Label(cerceve, text="Troponin:").pack()
-    troponin_listesi = ttk.Combobox(cerceve, values=["negatif", "pozitif"], state="readonly")
+    nefes_listesi.pack(anchor="w")
+    ttk.Label(sol, text="Troponin:").pack(anchor="w")
+    troponin_listesi = ttk.Combobox(sol, values=["negatif", "pozitif"], state="readonly")
     troponin_listesi.current(0)
-    troponin_listesi.pack()
-    aciklama_alani = tk.Text(cerceve, height=12, width=80)
+    troponin_listesi.pack(anchor="w")
+    aciklama_alani = tk.Text(sag, height=30, width=70)
 
     def teshis_et():
         aciklama_alani.delete("1.0", "end")
+        if ileri_zincirleme is None:
+            aciklama_alani.insert("end", "Çıkarım modülü yüklenemedi")
+            return
         try:
             olgular = {
                 "yas": int(yas_kutusu.get()),
@@ -115,16 +127,41 @@ def kural_sekmesi_kur(cerceve):
                 "nefes_darligi": nefes_listesi.get(),
                 "troponin": troponin_listesi.get(),
             }
-            aciklama_alani.insert("end", "Girilen olgular:\n")
-            for nesne, deger in olgular.items():
-                aciklama_alani.insert("end", f"  {nesne}(hasta, {deger})\n")
-            aciklama_alani.insert("end", "\nÖn tanı: (örnek değer)\n")
-            aciklama_alani.insert("end", "Neden: çıkarım motoru bağlanınca adım adım açıklama burada görünecek")
         except ValueError:
             aciklama_alani.insert("end", "Lütfen yaş, ateş ve lökosit için sayı girin")
+            return
 
-    ttk.Button(cerceve, text="Teşhis Et", command=teshis_et).pack()
-    aciklama_alani.pack()
+        sonuc = ileri_zincirleme(olgular, KURALLAR)
+        aciklama_alani.insert("end", "Girilen olgular:\n")
+        for nesne, deger in olgular.items():
+            aciklama_alani.insert("end", f"  {yuklem(nesne, deger)}\n")
+
+        if not sonuc.adimlar:
+            aciklama_alani.insert("end", "\nHiçbir kural ateşlenmedi, ön tanı çıkarılamadı.\n")
+            return
+
+        aciklama_alani.insert("end", "\nÇıkarılan olgular:\n")
+        for nesne, deger in sonuc.olgular.items():
+            if nesne not in olgular:
+                aciklama_alani.insert("end", f"  {yuklem(nesne, deger)}\n")
+
+        aciklama_alani.insert("end", "\nNeden bu karar verildi?\n")
+        try:
+            for cumle in acikla(sonuc):
+                aciklama_alani.insert("end", f"  {cumle}\n")
+        except NotImplementedError:
+            for sira, adim in enumerate(sonuc.adimlar, start=1):
+                nesne, deger = adim.yeni_olgu
+                aciklama_alani.insert("end", f"{sira}. {adim.kural.ad} ateşlendi: {adim.kural.aciklama}\n")
+                for n, d in adim.kullanilan_olgular.items():
+                    aciklama_alani.insert("end", f"     kullanılan: {yuklem(n, d)}\n")
+                aciklama_alani.insert("end", f"     sonuç: {yuklem(nesne, deger)}\n")
+                if adim.cakisan_kurallar:
+                    adlar = ", ".join(k.ad for k in adim.cakisan_kurallar)
+                    aciklama_alani.insert("end", f"     çakışan, seçilmeyen kurallar: {adlar}\n")
+
+    ttk.Button(sol, text="Teşhis Et", command=teshis_et).pack(anchor="w", pady=8)
+    aciklama_alani.pack(fill="both", expand=True)
 
 def arama_sekmesi_kur(cerceve):
     graf = None
