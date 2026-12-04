@@ -77,4 +77,9 @@ CIKIS = {
 
 def bulaniklastir(degisken, x):
     """{küme_adı: üyelik_derecesi} döndürür."""
-    raise NotImplementedError("Rol 9")
+    sonuc = {}
+    kumeler = DEGISKENLER[degisken]["kumeler"]
+    for kume_adi in kumeler:
+        x1, xt, x2 = kumeler[kume_adi]
+        sonuc[kume_adi] = ucgen(x, x1, xt, x2)
+    return sonuc
