@@ -136,4 +136,30 @@ def ileri_zincirleme(olgular, kurallar):
 
 def acikla(sonuc):
     """Ateşlenen kuralları adım adım anlatan cümle listesi."""
-    raise NotImplementedError("Rol 8")
+    aciklamalar = []
+
+    for i, adim in enumerate(sonuc.adimlar, start=1):
+        kullanilanlar = []
+
+        for nesne, deger in adim.kullanilan_olgular.items():
+            kullanilanlar.append(yuklem(nesne, deger))
+        neden = " ve ".join(kullanilanlar)
+
+        nesne, deger = adim.yeni_olgu
+        yeni_olgu = yuklem(nesne, deger)
+
+        cumle = f"Adım {i}: {adim.kural.ad} ateşlendi çünkü {neden}. "
+        cumle += f"Yeni olgu: {yeni_olgu}." 
+        if adim.cakisan_kurallar:
+            cakisanlar = []
+
+            for kural in adim.cakisan_kurallar:
+                cakisanlar.append(kural.ad)
+
+            cumle += " Çakışan kurallar: " + ", ".join(cakisanlar) + "."  
+        if adim.kural.aciklama:
+            cumle += " " + adim.kural.aciklama
+
+        aciklamalar.append(cumle)
+
+    return aciklamalar 
