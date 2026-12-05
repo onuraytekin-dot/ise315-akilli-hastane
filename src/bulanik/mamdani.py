@@ -51,17 +51,49 @@ class TriyajSonucu:
 
 def kural_gucleri(uyelikler):
     """Her kuralın gücü (min)."""
-    raise NotImplementedError("Rol 9")
+    gucler = []
+    for kural in KURALLAR:
+        kosullar = kural[0]
+        # VE bağlacı: koşulların üyelik derecelerinin en küçüğü
+        guc = 1.0
+        for degisken in kosullar:
+            kume = kosullar[degisken]
+            guc = min(guc, uyelikler[degisken][kume])
+        gucler.append((kural, guc))
+    return gucler
 
 
 def birlesik_uyelik(z, gucler):
     """z noktasında kesilmiş çıkış kümelerinin birleşimi (max)."""
-    raise NotImplementedError("Rol 9")
+    en_buyuk = 0.0
+    for kural, guc in gucler:
+        if guc == 0:
+            continue  # ateşlenmeyen kural sonuca katkı yapmaz
+        cikis_kumesi = kural[1]
+        x1, xt, x2 = CIKIS["kumeler"][cikis_kumesi]
+        # Kesme (min): çıkış kümesi kural gücünün üstüne çıkamaz
+        kesilmis = min(guc, ucgen(z, x1, xt, x2))
+        # Birleştirme (max): bütün kesilmiş kümelerin en büyüğü
+        en_buyuk = max(en_buyuk, kesilmis)
+    return en_buyuk
 
 
 def centroid(gucler):
     """Ağırlık merkezi ile durulaştırma."""
-    raise NotImplementedError("Rol 9")
+    alt, ust = CIKIS["aralik"]
+    adim_sayisi = round((ust - alt) / ADIM)  # 0–100 için 1000 adım
+
+    pay = 0.0    # Σ μ(z)·z
+    payda = 0.0  # Σ μ(z)
+    for i in range(adim_sayisi + 1):
+        z = alt + i * ADIM
+        mu = birlesik_uyelik(z, gucler)
+        pay = pay + mu * z
+        payda = payda + mu
+
+    if payda == 0:
+        return 0.0  # hiçbir kural ateşlenmediyse (normalde olmaz)
+    return pay / payda
 
 
 def triyaj(sicaklik, nabiz, agri):
