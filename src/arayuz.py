@@ -21,6 +21,12 @@ try:
     from .kural.cikarim_motoru import ileri_zincirleme, acikla
 except ImportError:
     ileri_zincirleme = None
+try:
+    from .oyun.kaynak_oyunu import baslangic_durumu
+    from .oyun.minimax import minimax
+    from .oyun.alfabeta import alfa_beta, tasarruf
+except ImportError:
+    minimax = None
 from tkinter import ttk
 
 SEKMELER = ("Arama", "Kaynak Oyunu", "Kural Tabanı", "Bulanık Triyaj", "Senaryo")
@@ -56,28 +62,94 @@ def senaryo_sekmesi_kur(cerceve):
 
 
 def kaynak_sekmesi_kur(cerceve):
-    ttk.Label(cerceve, text="Yoğun bakım yatağı sayısı:").pack()
-    yatak_kutusu = ttk.Entry(cerceve)
-    yatak_kutusu.pack()
-    ttk.Label(cerceve, text="Ameliyathane sayısı:").pack()
-    ameliyathane_kutusu = ttk.Entry(cerceve)
-    ameliyathane_kutusu.pack()
-    ttk.Label(cerceve, text="Arama derinliği:").pack()
-    derinlik_kutusu = ttk.Entry(cerceve)
-    derinlik_kutusu.pack()
-    sonuc_yazisi = ttk.Label(cerceve, text="Sonuç: -")
+    sol = ttk.Frame(cerceve)
+    sol.pack(side="left", anchor="n")
+    sag = ttk.Frame(cerceve)
+    sag.pack(side="right", fill="both", expand=True)
 
-    def calistir():
+    ttk.Label(sol, text="Boş yoğun bakım yatağı:").pack(anchor="w")
+    yatak_kutusu = ttk.Entry(sol)
+    yatak_kutusu.insert(0, "1")
+    yatak_kutusu.pack(anchor="w")
+    ttk.Label(sol, text="Boş ameliyathane:").pack(anchor="w")
+    ameliyathane_kutusu = ttk.Entry(sol)
+    ameliyathane_kutusu.insert(0, "1")
+    ameliyathane_kutusu.pack(anchor="w")
+    ttk.Label(sol, text="Boş cerrahi ekip:").pack(anchor="w")
+    ekip_kutusu = ttk.Entry(sol)
+    ekip_kutusu.insert(0, "1")
+    ekip_kutusu.pack(anchor="w")
+    ttk.Label(sol, text="Acil hasta puanları (virgülle):").pack(anchor="w")
+    acil_kutusu = ttk.Entry(sol)
+    acil_kutusu.insert(0, "9, 5")
+    acil_kutusu.pack(anchor="w")
+    ttk.Label(sol, text="Planlı hasta puanları (virgülle):").pack(anchor="w")
+    planli_kutusu = ttk.Entry(sol)
+    planli_kutusu.insert(0, "8, 6")
+    planli_kutusu.pack(anchor="w")
+    ttk.Label(sol, text="Arama derinliği (en fazla 5):").pack(anchor="w")
+    derinlik_kutusu = ttk.Entry(sol)
+    derinlik_kutusu.insert(0, "4")
+    derinlik_kutusu.pack(anchor="w")
+    sonuc_alani = tk.Text(sag, height=30, width=70, wrap="word")
+
+    def hamle_yazisi(hamle, durum):
+        if hamle is None:
+            return "yok (oyun bitti ya da derinlik 0)"
+        if hamle.pas_mi:
+            return "pas geç"
+        puan = durum.acil_bekleyen[hamle.hasta_no]
+        return f"{hamle.kaynak} kaynağını {hamle.hasta_no + 1}. acil hastaya ver (puan {puan})"
+
+    def hesapla():
+        sonuc_alani.delete("1.0", "end")
+        if minimax is None:
+            sonuc_alani.insert("end", "Oyun modülü yüklenemedi")
+            return
         try:
             yatak = int(yatak_kutusu.get())
             ameliyathane = int(ameliyathane_kutusu.get())
+            ekip = int(ekip_kutusu.get())
+            acil = [float(p) for p in acil_kutusu.get().split(",") if p.strip() != ""]
+            planli = [float(p) for p in planli_kutusu.get().split(",") if p.strip() != ""]
             derinlik = int(derinlik_kutusu.get())
-            sonuc_yazisi.config(text="Sonuç: Minimax ve Alfa-Beta (örnek değer)")
+            durum = baslangic_durumu(yatak, ameliyathane, ekip, acil, planli)
         except ValueError:
-            sonuc_yazisi.config(text="Lütfen üç kutuya da tam sayı girin")
+            sonuc_alani.insert("end", "Kaynaklar ve derinlik negatif olmayan tam sayı, puanlar virgülle ayrılmış sayı olmalı")
+            return
+        if derinlik > 5:
+            sonuc_alani.insert("end", "Derinlik en fazla 5 olsun, yoksa program uzun süre donar")
+            return
 
-    ttk.Button(cerceve, text="Çalıştır", command=calistir).pack()
-    sonuc_yazisi.pack()
+        mm_deger, mm_hamle, mm_ist = minimax(durum, derinlik)
+        ab_deger, ab_hamle, ab_ist = alfa_beta(durum, derinlik)
+        ozet = tasarruf(mm_ist, ab_ist)
+
+        sonuc_alani.insert("end", "MINIMAX\n")
+        sonuc_alani.insert("end", f"  Değer: {mm_deger}\n")
+        sonuc_alani.insert("end", f"  En iyi hamle: {hamle_yazisi(mm_hamle, durum)}\n")
+        sonuc_alani.insert("end", f"  Ziyaret edilen düğüm: {mm_ist['ziyaret_edilen']}\n")
+        sonuc_alani.insert("end", f"  Değerlendirilen yaprak: {mm_ist['degerlendirilen_yaprak']}\n\n")
+
+        sonuc_alani.insert("end", "ALFA-BETA\n")
+        sonuc_alani.insert("end", f"  Değer: {ab_deger}\n")
+        sonuc_alani.insert("end", f"  En iyi hamle: {hamle_yazisi(ab_hamle, durum)}\n")
+        sonuc_alani.insert("end", f"  Ziyaret edilen düğüm: {ab_ist['ziyaret_edilen']}\n")
+        sonuc_alani.insert("end", f"  Değerlendirilen yaprak: {ab_ist['degerlendirilen_yaprak']}\n")
+        sonuc_alani.insert("end", f"  Budanan dal: {ab_ist['budanan_dal']}\n\n")
+
+        sonuc_alani.insert("end", "TASARRUF\n")
+        sonuc_alani.insert("end", f"  Düğüm: {ozet['tasarruf_dugum']} az (%{ozet['tasarruf_dugum_yuzde']})\n")
+        sonuc_alani.insert("end", f"  Yaprak: {ozet['tasarruf_yaprak']} az (%{ozet['tasarruf_yaprak_yuzde']})\n\n")
+
+        if mm_deger == ab_deger and mm_hamle == ab_hamle:
+            sonuc_alani.insert("end", "İki algoritma aynı değeri ve aynı hamleyi buldu.")
+        else:
+            sonuc_alani.insert("end", "Dikkat: iki algoritmanın sonucu farklı çıktı.")
+
+    ttk.Button(sol, text="Hesapla", command=hesapla).pack(anchor="w", pady=8)
+    sonuc_alani.pack(fill="both", expand=True)
+
 
 def kural_sekmesi_kur(cerceve):
     sol = ttk.Frame(cerceve)
@@ -110,7 +182,7 @@ def kural_sekmesi_kur(cerceve):
     troponin_listesi = ttk.Combobox(sol, values=["negatif", "pozitif"], state="readonly")
     troponin_listesi.current(0)
     troponin_listesi.pack(anchor="w")
-    aciklama_alani = tk.Text(sag, height=30, width=70)
+    aciklama_alani = tk.Text(sag, height=30, width=70, wrap="word")
 
     def teshis_et():
         aciklama_alani.delete("1.0", "end")
