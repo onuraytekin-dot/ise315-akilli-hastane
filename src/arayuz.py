@@ -27,31 +27,113 @@ try:
     from .oyun.alfabeta import alfa_beta, tasarruf
 except ImportError:
     minimax = None
+try:
+    from .bulanik.uyelik import bulaniklastir, DEGISKENLER, CIKIS
+    from .bulanik.mamdani import triyaj
+except ImportError:
+    triyaj = None
 from tkinter import ttk
 
 SEKMELER = ("Arama", "Kaynak Oyunu", "Kural Tabanı", "Bulanık Triyaj", "Senaryo")
 def bulanik_sekmesi_kur(cerceve):
-    ttk.Label(cerceve, text="Sıcaklık:").pack()
-    sicaklik_kutusu = ttk.Entry(cerceve)
-    sicaklik_kutusu.pack()
-    ttk.Label(cerceve, text="Nabız:").pack()
-    nabiz_kutusu = ttk.Entry(cerceve)
-    nabiz_kutusu.pack()
-    ttk.Label(cerceve, text="Ağrı:").pack()
-    agri_kutusu = ttk.Entry(cerceve)
-    agri_kutusu.pack()
-    def hesapla():
-        try:
-            sicaklik = float(sicaklik_kutusu.get())
-            nabiz = float(nabiz_kutusu.get())
-            agri = float(agri_kutusu.get())
-            sonuc_yazisi.config(text="Aciliyet: 7.5 (örnek değer)")
-        except ValueError:
-            sonuc_yazisi.config(text="Lütfen üç kutuya da sayı girin")
-    ttk.Button(cerceve, text="Hesapla", command=hesapla).pack()
-    sonuc_yazisi = ttk.Label(cerceve, text="Aciliyet: -")
-    sonuc_yazisi.pack()
+    sol = ttk.Frame(cerceve)
+    sol.pack(side="left", anchor="n")
+    sag = ttk.Frame(cerceve)
+    sag.pack(side="right", fill="both", expand=True)
 
+    ttk.Label(sol, text="Sıcaklık (35-42 °C):").pack(anchor="w")
+    sicaklik_kutusu = ttk.Entry(sol)
+    sicaklik_kutusu.pack(anchor="w")
+    ttk.Label(sol, text="Nabız (40-180):").pack(anchor="w")
+    nabiz_kutusu = ttk.Entry(sol)
+    nabiz_kutusu.pack(anchor="w")
+    ttk.Label(sol, text="Ağrı (0-10):").pack(anchor="w")
+    agri_kutusu = ttk.Entry(sol)
+    agri_kutusu.pack(anchor="w")
+    sonuc_yazisi = ttk.Label(sol, text="Aciliyet: -", font=("Arial", 12, "bold"))
+    cizim_alani = tk.Canvas(sag, width=700, height=380, bg="white")
+    sonuc_alani = tk.Text(sag, height=14, width=80, wrap="word")
+
+    def grafik_ciz(sol_x, ust_y, baslik, aralik, kumeler, deger):
+        genislik = 280
+        yukseklik = 120
+        alt_y = ust_y + yukseklik
+        alt_sinir, ust_sinir = aralik
+        renkler = ("royalblue", "darkorange", "crimson")
+
+        def px(x):
+            return sol_x + (x - alt_sinir) / (ust_sinir - alt_sinir) * genislik
+
+        cizim_alani.create_text(sol_x + genislik / 2, ust_y - 14, text=baslik, font=("Arial", 10, "bold"))
+        cizim_alani.create_line(sol_x, alt_y, sol_x + genislik, alt_y)
+        cizim_alani.create_text(sol_x - 10, ust_y, text="1")
+        cizim_alani.create_text(sol_x - 10, alt_y, text="0")
+        for sira, kume_adi in enumerate(kumeler):
+            x1, xt, x2 = kumeler[kume_adi]
+            renk = renkler[sira]
+            cizim_alani.create_line(px(x1), alt_y, px(xt), ust_y, px(x2), alt_y, fill=renk, width=2)
+            cizim_alani.create_text(px(xt), alt_y + 10, text=kume_adi, fill=renk, font=("Arial", 8))
+        if deger is not None:
+            cizim_alani.create_line(px(deger), alt_y, px(deger), ust_y, fill="black", dash=(4, 2))
+
+    def grafikleri_ciz(girdiler, aciliyet):
+        cizim_alani.delete("all")
+        yerler = (
+            ("sicaklik", 40, 30, "Sıcaklık (°C)"),
+            ("nabiz", 360, 30, "Nabız (atım/dk)"),
+            ("agri", 40, 220, "Ağrı (0-10)"),
+        )
+        for ad, x, y, baslik in yerler:
+            grafik_ciz(x, y, baslik, DEGISKENLER[ad]["aralik"], DEGISKENLER[ad]["kumeler"], girdiler.get(ad))
+        grafik_ciz(360, 220, "Aciliyet katsayısı (çıkış)", CIKIS["aralik"], CIKIS["kumeler"], aciliyet)
+
+    def hesapla():
+        sonuc_alani.delete("1.0", "end")
+        if triyaj is None:
+            sonuc_alani.insert("end", "Bulanık modül yüklenemedi")
+            return
+        try:
+            girdiler = {
+                "sicaklik": float(sicaklik_kutusu.get()),
+                "nabiz": float(nabiz_kutusu.get()),
+                "agri": float(agri_kutusu.get()),
+            }
+        except ValueError:
+            sonuc_alani.insert("end", "Lütfen üç kutuya da sayı girin")
+            return
+        for ad, deger in girdiler.items():
+            alt_sinir, ust_sinir = DEGISKENLER[ad]["aralik"]
+            if not alt_sinir <= deger <= ust_sinir:
+                sonuc_alani.insert("end", f"{ad} değeri {alt_sinir} ile {ust_sinir} arasında olmalı")
+                return
+
+        sonuc_alani.insert("end", "Bulanıklaştırma (üyelik dereceleri):\n")
+        for ad, deger in girdiler.items():
+            sonuc_alani.insert("end", f"  {ad} = {deger}\n")
+            for kume, derece in bulaniklastir(ad, deger).items():
+                sonuc_alani.insert("end", f"     {kume}: {derece:.2f}\n")
+
+        try:
+            sonuc = triyaj(girdiler["sicaklik"], girdiler["nabiz"], girdiler["agri"])
+        except NotImplementedError:
+            sonuc_yazisi.config(text="Aciliyet: (triyaj fonksiyonu bekleniyor)")
+            grafikleri_ciz(girdiler, None)
+            return
+
+        sonuc_yazisi.config(text=f"Aciliyet: {sonuc.aciliyet:.1f} / 100")
+        sonuc_alani.insert("end", "\nKural güçleri (sıfırdan büyük olanlar):\n")
+        for kural, guc in sonuc.kural_gucleri:
+            if guc > 0:
+                kosul_yazisi = " ve ".join(f"{d}={k}" for d, k in kural[0].items())
+                sonuc_alani.insert("end", f"  EĞER {kosul_yazisi} İSE aciliyet {kural[1]} (güç: {guc:.2f})\n")
+        grafikleri_ciz(girdiler, sonuc.aciliyet)
+
+    ttk.Button(sol, text="Hesapla", command=hesapla).pack(anchor="w", pady=8)
+    sonuc_yazisi.pack(anchor="w")
+    cizim_alani.pack()
+    sonuc_alani.pack(fill="both", expand=True)
+    if triyaj is not None:
+        grafikleri_ciz({}, None)
 
 def senaryo_sekmesi_kur(cerceve):
     sonuc_yazisi = ttk.Label(cerceve, text="Henüz senaryo üretilmedi")
@@ -59,7 +141,6 @@ def senaryo_sekmesi_kur(cerceve):
         sonuc_yazisi.config(text="Örnek senaryo: Hasta 45 yaşında, göğüs ağrısı var")
     ttk.Button(cerceve, text="Rastgele Senaryo", command=senaryo_uret).pack()
     sonuc_yazisi.pack()
-
 
 def kaynak_sekmesi_kur(cerceve):
     sol = ttk.Frame(cerceve)
@@ -149,7 +230,6 @@ def kaynak_sekmesi_kur(cerceve):
 
     ttk.Button(sol, text="Hesapla", command=hesapla).pack(anchor="w", pady=8)
     sonuc_alani.pack(fill="both", expand=True)
-
 
 def kural_sekmesi_kur(cerceve):
     sol = ttk.Frame(cerceve)
