@@ -98,4 +98,27 @@ def centroid(gucler):
 
 def triyaj(sicaklik, nabiz, agri):
     """Üç ölçümden aciliyet katsayısını hesaplar; TriyajSonucu döndürür."""
-    raise NotImplementedError("Rol 9")
+    # 1. Bulanıklaştırma
+    uyelikler = {
+        "sicaklik": bulaniklastir("sicaklik", sicaklik),
+        "nabiz": bulaniklastir("nabiz", nabiz),
+        "agri": bulaniklastir("agri", agri),
+    }
+    # 2. Çıkarım (kural güçleri)
+    gucler = kural_gucleri(uyelikler)
+    # 3. Durulaştırma
+    aciliyet = centroid(gucler)
+    return TriyajSonucu(aciliyet=aciliyet, uyelikler=uyelikler, kural_gucleri=gucler)
+
+
+# Deneme: python -m src.bulanik.mamdani
+if __name__ == "__main__":
+    ornekler = [
+        (36.6, 75, 1),    # sağlıklı
+        (38.0, 80, 3),    # hafif ateş
+        (37.2, 120, 5),   # taşikardi + orta ağrı
+        (40.0, 130, 9),   # ağır hasta
+    ]
+    for s, n, a in ornekler:
+        sonuc = triyaj(s, n, a)
+        print(f"sicaklik={s} nabiz={n} agri={a} -> aciliyet = {sonuc.aciliyet:.2f}")
