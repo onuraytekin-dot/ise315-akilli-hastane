@@ -1,5 +1,3 @@
-> Taslak: Mirza okuyup kendi cümleleriyle düzenleyecek.
-
 # Modül 2: Bilgili Arama (Greedy, A*) ve Karşılaştırma
 
 Dosyalar: `src/arama/bilgili.py`, `src/arama/karsilastirma.py`
@@ -26,9 +24,11 @@ Hiçbir yol kuş uçuşu mesafeden kısa olamayacağı için h(n) gerçek kalan 
 - h(n): n'den hedefe tahmini kalan yol (kuş uçuşu)
 - f(n): n üzerinden geçen yolun tahmini toplam uzunluğu
 
-h kabul edilebilir olduğu için **A* her zaman en kısa yolu bulur.** h sayesinde hedefe doğru olmayan düğümleri açmadığı için de UCS'den daha az düğüm açar.
+h kabul edilebilir olduğu için **A* en kısa yolu bulur.** h aramayı hedefe yönelttiği için A* genellikle UCS'den daha az düğüm açar.
 
-Greedy ve A* aynı kodla çalışır; tek fark önceliğe g(n)'nin eklenip eklenmemesidir. İkisi de Burhan'ın öncelik kuyruğunu kullanır ve hedef testini düğüm kuyruktan çıkarken yapar.
+**Yol silme:** A* bir düğüme daha ucuz bir yoldan ulaşırsa düğümün g değerini ve atasını günceller, düğümü kuyruğa yeniden ekler. Daha pahalı olan yol atılır.
+
+Greedy ve A* aynı kodla çalışır; tek fark önceliğe g(n)'nin eklenip eklenmemesidir. İkisi de ortak öncelik kuyruğunu (`src/ortak/oncelik_kuyrugu.py`) kullanır ve hedef testini düğüm kuyruktan çıkarken yapar.
 
 Göl Kıyısı → İstasyon B için A*'ın adımları (f değerleri km):
 
@@ -69,7 +69,7 @@ Süreler milisaniyenin kesirleri düzeyindedir ve bilgisayara göre değişir; k
 ## 4.5 Yorum
 
 - **A*** her iki örnekte de en kısa yolu buldu ve en az düğüm açan yöntemlerden biri oldu. Haritadaki bütün başlangıç-hedef çiftlerinde (132 çift) denendiğinde A* her seferinde UCS ile aynı (en kısa) maliyeti buldu.
-- **Greedy** az düğüm açtı ama ilk örnekte 15 km yerine 20 km'lik yol buldu. Bütün çiftlerde denendiğinde 11 çiftte en kısa yolu kaçırdı. Bunun nedeni yalnızca h(n)'ye bakıp gidilen yolu hesaba katmamasıdır.
-- **UCS** her zaman en kısa yolu buldu ama hedefin yönünü bilmediği için A*'dan daha fazla düğüm açtı.
+- **Greedy** az düğüm açtı ama ilk örnekte 15 km yerine 20 km'lik yol buldu. Şehir Hastanesi hedefe daha yakın göründüğü için o yöne saptı ve oraya giden 8 km'lik yolu hesaba katmadı. Bütün çiftlerde denendiğinde 11 çiftte en kısa yolu kaçırdı.
+- **UCS** her zaman en kısa yolu buldu ama hedefin yönünü bilmediği için iki örnekte de A*'dan daha fazla düğüm açtı (11'e karşı 5 ve 4). 132 çiftin 119'unda A* UCS'den daha az, 13'ünde eşit sayıda düğüm açtı.
 - **BFS** en az kenarlı yolu bulduğu için ikinci örnekte en kısa yolu kaçırdı.
 - **DFS** en uzun yolları buldu.
