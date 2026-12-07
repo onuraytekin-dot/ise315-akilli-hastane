@@ -4,6 +4,8 @@
 
 **Akıllı Hastane ve Otonom Acil Müdahale Ajanı:** Acil çağrı geldiğinde ambulansa rota bulan, hastayı triyaj eden, ön tanı koyan ve hastane kaynaklarını paylaştıran ajandır.
 
+**Ajan türü:** Hedef tabanlı ve fayda tabanlı ajan. Hedefi bellidir: ambulansı vakaya, sonra hastayı hastaneye ulaştırmak. Birden çok seçenek olduğunda (hangi rota, hangi hastaya hangi kaynak) en yüksek faydayı sağlayanı seçer: en kısa yolu, en acil hastayı.
+
 ## 1.2 PEAS Tablosu
 
 | Bileşen | Açıklama |
@@ -22,6 +24,8 @@
 | Epizodik / ardışık | Ardışık | Bir hastaya verilen kaynak sonraki hastalar için kullanılamaz; bugünkü karar sonraki kararları etkiler. |
 | Statik / dinamik | Dinamik | Ajan karar verirken ortam değişmeye devam eder: yeni çağrılar gelir, yataklar dolar, hastanın durumu değişir. |
 | Tek / çoklu ajan | Çoklu ajan | Acil Triyaj Masası ile Planlı Operasyon aynı kaynaklar için rekabet eder; bu durum Minimax ile modellenir. |
+| Ayrık / sürekli | Ayrık | Gerçekte konum ve zaman süreklidir, ama şehir sonlu bir graf olarak modellendiği için ajan sayılı sayıda durum arasında hareket eder. |
+| Bilinen / bilinmeyen | Bilinen | Yol haritası ve her yolun uzunluğu ajan tarafından bilinir; bir eylemin sonucu (komşu düğüme geçmek) önceden bellidir. |
 
 # Modül 2: Durum Uzayı
 
@@ -46,6 +50,30 @@
 | Devlet Hastanesi | Hastane | (4, 8) |
 | Şehir Hastanesi | Hastane | (7, 1) |
 | Eğitim Araştırma Hastanesi | Hastane | (11, 1) |
+
+| Yol (a) | Yol (b) | Uzunluk (km) | Kuş uçuşu (km) |
+|---|---|---|---|
+| İstasyon A | Merkez | 3 | 2,24 |
+| İstasyon A | Göl Kıyısı | 4 | 2,83 |
+| İstasyon A | Cumhuriyet | 4 | 3,16 |
+| İstasyon B | Yenikent | 3 | 2,24 |
+| İstasyon B | Liman | 4 | 3,61 |
+| Merkez | Cumhuriyet | 5 | 3,61 |
+| Merkez | Devlet Hastanesi | 4 | 3,16 |
+| Merkez | Yenikent | 5 | 4,24 |
+| Merkez | Sanayi | 6 | 4,47 |
+| Merkez | Şehir Hastanesi | 6 | 4,47 |
+| Cumhuriyet | Devlet Hastanesi | 3 | 2,24 |
+| Yenikent | Üniversite | 4 | 2,83 |
+| Sanayi | Liman | 5 | 4,24 |
+| Sanayi | Şehir Hastanesi | 3 | 2,83 |
+| Sanayi | Eğitim Araştırma Hastanesi | 3 | 2,83 |
+| Göl Kıyısı | Şehir Hastanesi | 8 | 6,08 |
+| Üniversite | Devlet Hastanesi | 4 | 2,83 |
+| Liman | Eğitim Araştırma Hastanesi | 6 | 5,10 |
+| Şehir Hastanesi | Eğitim Araştırma Hastanesi | 5 | 4,00 |
+
+Tablodaki her yolun uzunluğu, iki ucu arasındaki kuş uçuşu mesafeden büyüktür.
 
 | Arama problemi bileşeni | Bu projede |
 |---|---|
