@@ -1,44 +1,36 @@
-> Taslak: Tarık okuyup kendi cümleleriyle düzenleyecek.
-
 # Modül 3: Kritik Kaynak Dağıtımı ve Minimax
 
-Dosyalar: `src/oyun/kaynak_oyunu.py`, `src/oyun/minimax.py`
+Bu bölümde `src/oyun/kaynak_oyunu.py` ve `src/oyun/minimax.py` dosyalarını ele aldık.
 
 ## 5.1 Problemin Oyun Olarak Tanımı
 
-Hastanede kriz anında boş kaynaklar sınırlıdır: yoğun bakım yatağı, ameliyathane ve cerrahi ekip. Bu kaynakları iki taraf ister:
+Bir hastanede boş yoğun bakım yatağı, ameliyathane ve cerrahi ekip sayısı sınırlı. Acil hastalarla planlı ameliyat bekleyen hastalar aynı kaynaklara ihtiyaç duyduğunda, bir tarafa yapılan atama diğer tarafın seçeneklerini azaltıyor. Bu durumu iki oyunculu bir oyun olarak modelledik.
 
-- **MAX: Acil Triyaj Masası.** Acil hastalar için kaynak ister. Hastanın öncelik puanı, bulanık triyajın verdiği aciliyet katsayısıdır.
-- **MIN: Planlı Operasyon Yönetimi.** Planlı ameliyat hastaları için kaynak ister.
-
-Bir tarafın aldığı kaynak diğer tarafa kalmaz. Bu yüzden problem **iki oyunculu sıfır toplamlı bir oyun** olarak modellenmiştir: bir tarafın kazancı diğerinin kaybıdır.
+- **MAX (Acil Triyaj Masası)** acil hastalar için kaynak alır. Bu hastaların öncelik puanı, bulanık triyajın hesapladığı aciliyet katsayısıdır.
+- **MIN (Planlı Operasyon Yönetimi)** planlı ameliyat bekleyen hastalar için kaynak alır. Bu hastaların puanı, planlama önceliğini gösterir.
 
 | Oyun bileşeni | Bu projede |
 |---|---|
-| Başlangıç durumu | Boş kaynak sayıları, iki tarafın bekleyen hastalarının puanları, sıra MAX'ta |
-| Operatörler (hamleler) | Sırası gelen taraf boş bir kaynağı bekleyen hastalarından birine verir ya da pas geçer |
-| Sonlanma testi | Boş kaynak kalmadıysa ya da iki tarafın da bekleyen hastası yoksa oyun biter |
-| Fayda fonksiyonu | MAX'ın topladığı puan − MIN'in topladığı puan |
+| Başlangıç durumu | Boş kaynak adetleri ve iki tarafın bekleyen hasta puanları tutulur. Puanlar sıfırdan başlar ve ilk hamleyi MAX yapar. |
+| Operatörler (hamleler) | Sırası gelen taraf kendi listesindeki bir hastaya boş kaynak verir veya pas geçer. Her iki durumda da sıra diğer tarafa geçer. |
+| Sonlanma testi | Bütün kaynaklar kullanıldığında veya iki tarafın da bekleyen hastası kalmadığında oyun biter. |
+| Fayda fonksiyonu | Oyunun sonundaki değer, MAX'ın topladığı puandan MIN'in topladığı puan çıkarılarak bulunur. |
 
-Hastaya kaynak veren taraf o hastanın puanını kazanır. MAX fayda değerini büyütmeye, MIN küçültmeye çalışır.
+`uygula` bir atama yapıldığında ilgili kaynak adedini bir azaltır, hastayı bekleme listesinden çıkarır ve puanını hamleyi yapan tarafa ekler. Modelde her hasta bir kaynak kullanır ve her boş kaynak türü seçilebilir. Oyunu sıfır toplamlı yapan şey, iki tarafın aynı puan farkına karşıt yönden bakmasıdır. Örneğin MAX için sonuç +20 ise MIN açısından −20'dir. Bu yüzden MAX farkı büyütmeye, MIN küçültmeye çalışır.
 
 ## 5.2 Minimax
 
-Minimax oyun ağacını derinlik öncelikli olarak gezer:
+Minimax ile her hamleyi, karşı tarafın verebileceği cevapları da hesaba katarak değerlendirdik. Algoritma, geçerli hamlelerden birini uygular ve oluşan durum için derinliği bir azaltarak kendini tekrar çağırır. Her hamle yeni bir durum oluşturduğu için bir seçenekte yapılan atama, aynı noktadan denenen diğer seçenekleri etkilemez.
 
-- Oyun bittiyse fayda fonksiyonu döndürülür.
-- Derinlik sınırına gelindiyse **statik değerlendirme fonksiyonu** döndürülür (Samet'in bölümü).
-- MAX düğümünde çocukların **en büyük** değeri, MIN düğümünde **en küçük** değeri yukarı taşınır.
+Arama derinlik öncelikli ilerler. Bir dalda önce oyunun bitip bitmediğine bakılır. Oyun bittiyse `fayda` ile kesin puan farkı hesaplanır. Oyun sürüyorsa ve derinlik sınırına gelindiyse `degerlendir` o durum için bir tahmin verir. Dalın sonunda bulunan değerler yukarı taşınırken MAX kendi sırasındaki seçeneklerin en büyük değerini, MIN ise en küçük değerini seçer. Aynı değeri veren birden fazla hamle varsa ilk incelenen hamle seçilir.
 
-Fonksiyon kendini çocuk durumlar için tekrar çağırır (özyineleme). Sonunda kökteki değer ve MAX için en iyi ilk hamle bulunur. Ayrıca ziyaret edilen düğüm ve değerlendirilen yaprak sayısı sayılır; bu sayılar Alfa-Beta ile karşılaştırmada kullanılır.
-
-Oyun ağacı çok hızlı büyüdüğü için arama **derinlik sınırlıdır.** Her seviyede hamle sayısı (kaynak türü × bekleyen hasta + pas) kadar dal vardır.
+Her boş kaynak türü, sıradaki tarafın her hastasıyla eşleştirildiği için seçenek sayısı hızla artar. İki tarafın da art arda pas geçmesi oyunu uzatabilir. Bu yüzden aramayı bir derinlikle sınırladık. Kök dahil incelenen her durumu ziyaret edilen düğüm sayısına ekledik. Fayda veya statik değerlendirme ile değer verilen durumları da yaprak olarak saydık. Minimax, oyun değeri ve seçilen hamleyle birlikte bu iki sayacı da döndürür. Sayaçları Alfa-Beta karşılaştırmasında kullandık.
 
 ## 5.3 Örnek
 
-Başlangıç: 1 yoğun bakım, 1 ameliyathane, 1 cerrahi ekip boş. Acil bekleyenler: 60, 45, 70. Planlı bekleyenler: 70, 50, 35.
+Örnek senaryoda bir yoğun bakım yatağı, bir ameliyathane ve bir cerrahi ekip boştu. Acil hasta listesinde sırasıyla 60, 45 ve 70, planlı hasta listesinde ise 70, 50 ve 35 puanlık hastalar vardı.
 
-Minimax'ın sonucu: **değer = 60.** MAX iki kaynak alır ve en yüksek iki hastasını (70 ve 60) yerleştirir; MIN bir kaynak alır ve 70 puanlı hastasını yerleştirir: (70 + 60) − 70 = 60.
+Minimax, denediğimiz dört derinlikte de **60** değerini verdi. Derinlik 3'te MAX'ın 60 veya 70 puanlık hastasına yoğun bakım yatağını vermesi aynı oyun değerine ulaştı. Kod, listede önce denediği 60 puanlık hastayı seçti. Sonraki hamlelerde MIN 70 puanlık planlı hastasına, MAX da 70 puanlık acil hastasına kaynak verdi. Böylece üç kaynak da kullanıldı ve oyun `(60 + 70) − 70 = 60` puan farkıyla bitti.
 
 | Derinlik | Ziyaret edilen düğüm | Değerlendirilen yaprak |
 |---|---|---|
@@ -47,4 +39,4 @@ Minimax'ın sonucu: **değer = 60.** MAX iki kaynak alır ve en yüksek iki hast
 | 4 | 1013 | 757 |
 | 5 | 2103 | 1522 |
 
-Derinlik arttıkça ziyaret edilen düğüm sayısı hızla artmaktadır. Bu, Alfa-Beta budamaya neden ihtiyaç duyulduğunu gösterir.
+Derinliği 2'den 5'e çıkardığımızda sonuç 60 olarak kaldı. İncelenen düğüm sayısı ise 84'ten 2103'e çıktı. Sonraki bölümde Alfa-Beta budamanın aynı örnekte kaç düğümü ve yaprağı incelemeden aynı değeri bulabildiğini karşılaştırdık.
