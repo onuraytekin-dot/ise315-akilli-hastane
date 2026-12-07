@@ -32,6 +32,10 @@ try:
     from .bulanik.mamdani import triyaj
 except ImportError:
     triyaj = None
+try:
+    from .senaryo import rastgele_senaryo, calistir, yeni_hasta_kaynak_aldi_mi
+except ImportError:
+    calistir = None
 from tkinter import ttk
 
 SEKMELER = ("Arama", "Kaynak Oyunu", "Kural Tabanı", "Bulanık Triyaj", "Senaryo")
@@ -136,11 +140,123 @@ def bulanik_sekmesi_kur(cerceve):
         grafikleri_ciz({}, None)
 
 def senaryo_sekmesi_kur(cerceve):
-    sonuc_yazisi = ttk.Label(cerceve, text="Henüz senaryo üretilmedi")
+    graf = None
+    if ornek_sehir is not None:
+        graf = ornek_sehir()
+
+    sol = ttk.Frame(cerceve)
+    sol.pack(side="left", fill="both", expand=True)
+    sag = ttk.Frame(cerceve)
+    sag.pack(side="right", anchor="n")
+
+    sonuc_alani = tk.Text(sol, height=30, width=70, wrap="word")
+    harita = tk.Canvas(sag, width=560, height=420, bg="white")
+
+    def yaz(metin):
+        sonuc_alani.insert("end", metin + "\n")
+
+    def konum(ad):
+        x, y = graf.dugumler[ad]
+        return 40 + 40 * x, 400 - 37 * y
+
+    def yol_ciz(yol, renk, kalinlik):
+        for a, b in zip(yol, yol[1:]):
+            x1, y1 = konum(a)
+            x2, y2 = konum(b)
+            harita.create_line(x1, y1, x2, y2, fill=renk, width=kalinlik)
+
+    def haritayi_ciz(s):
+        harita.delete("all")
+        if graf is None:
+            harita.create_text(280, 210, text="Harita yüklenemedi")
+            return
+        for a in graf.kenarlar:
+            for b in graf.kenarlar[a]:
+                if a < b:
+                    x1, y1 = konum(a)
+                    x2, y2 = konum(b)
+                    harita.create_line(x1, y1, x2, y2, fill="gray")
+        if s is not None:
+            yol_ciz(s.rota_vakaya.yol, "orange", 6)
+            yol_ciz(s.rota_hastaneye.yol, "green", 3)
+        for ad in graf.dugumler:
+            x, y = konum(ad)
+            if ad in ISTASYONLAR:
+                renk = "royalblue"
+            elif ad in HASTANELER:
+                renk = "crimson"
+            else:
+                renk = "gray"
+            if s is not None and ad == s.senaryo.vaka_konumu:
+                harita.create_oval(x - 11, y - 11, x + 11, y + 11, outline="black", width=3)
+            harita.create_oval(x - 7, y - 7, x + 7, y + 7, fill=renk)
+            harita.create_text(x, y - 16, text=ad, font=("Arial", 8))
+
     def senaryo_uret():
-        sonuc_yazisi.config(text="Örnek senaryo: Hasta 45 yaşında, göğüs ağrısı var")
-    ttk.Button(cerceve, text="Rastgele Senaryo", command=senaryo_uret).pack()
-    sonuc_yazisi.pack()
+        sonuc_alani.delete("1.0", "end")
+        if calistir is None or graf is None:
+            sonuc_alani.insert("end", "Senaryo modülü yüklenemedi")
+            return
+        s = calistir(rastgele_senaryo())
+        sen = s.senaryo
+
+        yaz("VAKA")
+        yaz(f"  Vaka konumu: {sen.vaka_konumu}")
+        yaz(f"  Ambulans istasyonu: {sen.istasyon}")
+        yaz(f"  Götürülecek hastane: {sen.hastane}")
+        yaz("")
+
+        yaz("1) ROTA: istasyon > vaka (A*)")
+        yaz("  " + " > ".join(s.rota_vakaya.yol))
+        yaz(f"  Maliyet: {s.rota_vakaya.maliyet:.2f} km")
+        yaz("")
+
+        yaz("2) BULANIK TRİYAJ")
+        olcum_yazisi = ", ".join(f"{ad}: {deger}" for ad, deger in sen.olcumler.items())
+        yaz(f"  Ölçümler: {olcum_yazisi}")
+        yaz(f"  Aciliyet katsayısı: {s.triyaj.aciliyet:.1f} / 100")
+        yaz("")
+
+        yaz("3) KURAL TABANLI ÖN TANI")
+        olgu_yazisi = ", ".join(f"{ad}: {deger}" for ad, deger in sen.olgular.items())
+        yaz(f"  Olgular: {olgu_yazisi}")
+        yaz(f"  Ön tanı: {s.teshis.olgular.get('on_tani', 'belirlenemedi')}")
+        yaz(f"  Sevk: {s.teshis.olgular.get('sevk', 'belirlenemedi')}")
+        yaz("  Neden bu karar?")
+        if s.aciklama:
+            for cumle in s.aciklama:
+                yaz(f"    {cumle}")
+        else:
+            yaz("    Hiçbir kural ateşlenmedi")
+        yaz("")
+
+        yaz("4) KAYNAK DAĞITIMI (Alfa-Beta)")
+        baslangic = s.oyun_baslangici
+        yaz(f"  Acil bekleyen puanlar: {list(baslangic.acil_bekleyen)} (sonuncusu yeni hasta)")
+        yaz(f"  Planlı bekleyen puanlar: {list(baslangic.planli_bekleyen)}")
+        oyuncu_adlari = {"MAX": "Acil Triyaj Masası", "MIN": "Planlı Operasyon"}
+        if s.dagitim:
+            for oyuncu, kaynak, puan in s.dagitim:
+                yaz(f"  {oyuncu_adlari[oyuncu]}: {kaynak} kaynağı, puanı {puan} olan hastaya")
+        else:
+            yaz("  Kaynak dağıtılmadı")
+        evet = yeni_hasta_kaynak_aldi_mi(s)
+        yaz(f"  Yeni hasta kaynak aldı mı: {'Evet' if evet else 'Hayır'}")
+        yaz("")
+
+        yaz("5) ROTA: vaka > hastane (A*)")
+        yaz("  " + " > ".join(s.rota_hastaneye.yol))
+        yaz(f"  Maliyet: {s.rota_hastaneye.maliyet:.2f} km")
+        toplam = s.rota_vakaya.maliyet + s.rota_hastaneye.maliyet
+        yaz(f"  Toplam yol: {toplam:.2f} km")
+
+        haritayi_ciz(s)
+
+    ttk.Button(sol, text="Rastgele Senaryo", command=senaryo_uret).pack(anchor="w", pady=8)
+    sonuc_alani.pack(fill="both", expand=True)
+    ttk.Label(sag, text="Turuncu: istasyon > vaka   Yeşil: vaka > hastane   Siyah halka: vaka").pack()
+    harita.pack()
+    haritayi_ciz(None)
 
 def kaynak_sekmesi_kur(cerceve):
     sol = ttk.Frame(cerceve)
