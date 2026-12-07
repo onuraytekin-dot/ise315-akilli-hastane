@@ -1,5 +1,3 @@
-> Taslak: Onur okuyup kendi cümleleriyle düzenleyecek.
-
 # Rastgele Acil Durum Senaryosu ve Sonuç
 
 Dosya: `src/senaryo.py`

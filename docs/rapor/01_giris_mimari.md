@@ -1,5 +1,3 @@
-> Taslak: Onur okuyup kendi cümleleriyle düzenleyecek.
-
 # Akıllı Hastane ve Otonom Acil Müdahale Sistemi
 
 **Ders:** ISE 315 Yapay Zekaya Giriş
