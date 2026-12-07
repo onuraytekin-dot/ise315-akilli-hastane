@@ -1,5 +1,3 @@
-> Taslak: Ebrar okuyup kendi cümleleriyle düzenleyecek. Ayrıntılı hâli `docs/peas.md` dosyasındadır.
-
 # Modül 1: Ajan Mimarisi ve PEAS Tasarımı
 
 ## 1.1 Ajan
@@ -34,6 +32,21 @@
 - **V (düğümler):** 12 konum. 2 ambulans istasyonu (İstasyon A, İstasyon B), 7 kavşak (Cumhuriyet, Göl Kıyısı, Liman, Merkez, Sanayi, Üniversite, Yenikent) ve 3 hastane (Devlet Hastanesi, Şehir Hastanesi, Eğitim Araştırma Hastanesi). Her düğümün haritadaki (x, y) konumu km cinsindendir.
 - **E (kenarlar):** 19 yönsüz yol. Kenar maliyeti yolun uzunluğudur (km).
 
+| Düğüm | Tür | (x, y) km |
+|---|---|---|
+| İstasyon A | Ambulans istasyonu | (3, 4) |
+| İstasyon B | Ambulans istasyonu | (10, 9) |
+| Merkez | Kavşak | (5, 5) |
+| Cumhuriyet | Kavşak | (2, 7) |
+| Yenikent | Kavşak | (8, 8) |
+| Sanayi | Kavşak | (9, 3) |
+| Göl Kıyısı | Kavşak | (1, 2) |
+| Üniversite | Kavşak | (6, 10) |
+| Liman | Kavşak | (12, 6) |
+| Devlet Hastanesi | Hastane | (4, 8) |
+| Şehir Hastanesi | Hastane | (7, 1) |
+| Eğitim Araştırma Hastanesi | Hastane | (11, 1) |
+
 | Arama problemi bileşeni | Bu projede |
 |---|---|
 | Durum | Ambulansın bulunduğu düğüm |
@@ -46,5 +59,7 @@
 ## 2.2 Kuş uçuşu mesafe neden kabul edilebilir?
 
 İki düğüm arasındaki kuş uçuşu mesafe √((x₂−x₁)² + (y₂−y₁)²) formülüyle hesaplanır. `kenar_ekle` fonksiyonu, kuş uçuşu mesafeden kısa bir yol eklenmesine izin vermez. Bu yüzden h_SLD gerçek kalan yolu hiçbir zaman aşmaz; yani kabul edilebilirdir ve A* her zaman en kısa rotayı bulur.
+
+Kuş uçuşu mesafe üçgen eşitsizliğini de sağlar, yani h_SLD tutarlıdır (consistent). Bu sayede A* bir düğümü CLOSED listesine aldıktan sonra ona daha ucuz bir yoldan ulaşmaz ve o düğümü yeniden açması gerekmez. Haritadaki 12 × 12 = 144 başlangıç–hedef çiftinin hepsinde A*'ın bulduğu yol maliyeti UCS'nin bulduğuyla aynı çıkmıştır.
 
 Komşular alfabetik sırayla döndürülür. Böylece algoritmalar, hocanın arama ağaçlarındaki gibi düğümleri soldan sağa aynı sırayla açar ve sonuçlar her çalıştırmada aynı çıkar.
